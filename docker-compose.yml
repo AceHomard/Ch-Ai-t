@@ -5,24 +5,24 @@ services:
     build: ./frontend
     ports:
       - "3000:3000"
-    depends_on:
-      - backend
+  #   depends_on:
+  #     - backend
 
-  backend:
-    build: ./backend
-    ports:
-      - "8000:8000"
-    depends_on:
-      - vllm
-    environment:
-      - MISTRAL_API_KEY=your_api_key
+  # backend:
+  #   build: ./backend
+  #   ports:
+  #     - "8000:8000"
+  #   depends_on:
+  #     - vllm
+  #   environment:
+  #     - MISTRAL_API_KEY=your_api_key
 
-  vllm:
-    build: ./vllm
-    ports:
-      - "8001:8001"
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - capabilities: [gpu]
+  # vllm:
+  #   build: ./vllm
+  #   ports:
+  #     - "8001:8001"
+  #   deploy:
+  #     resources:
+  #       reservations:
+  #         devices:
+  #           - capabilities: [gpu]
