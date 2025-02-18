@@ -80,7 +80,7 @@ L'objectif de ce projet est de développer une application de chat en temps rée
 ### Technologies utilisées
 - **Frontend** : Next.js avec TypeScript et React
 - **Backend** : FastAPI (Python)
-- **Base de données** : PostgreSQL / Supabase / Firebase (à choisir)
+- **Base de données** : PostgreSQL / **Supabase** / Firebase (à choisir)
 - **Modération** : vLLM
 - **WebSockets** : pour la communication en temps réel
 
