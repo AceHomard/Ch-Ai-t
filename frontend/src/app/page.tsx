@@ -16,6 +16,8 @@ export default function Home() {
             <h1>Bienvenue sur le Frontend</h1>
             <p>Réponse du backend : {message}</p>
             <p>!!YES!!!</p>
+            <p>!!YES!!!</p>
+            <p>!!YES!!!</p>
         </div>
     );
 }
