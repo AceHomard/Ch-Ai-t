@@ -1,24 +1,27 @@
-version: '3.8'
-
 services:
   frontend:
-    build: ./frontend
+    build:
+        context: ./frontend
+        target: dev
     ports:
       - "3000:3000"
     volumes:
-      - ./frontend:/app
-    command: npm run dev
-  #   depends_on:
-  #     - backend
+    - ./frontend:/app
+    - /app/node_modules
+    - /app/.next
+    depends_on:
+      - backend
 
-  # backend:
-  #   build: ./backend
-  #   ports:
-  #     - "8000:8000"
-  #   depends_on:
-  #     - vllm
-  #   environment:
-  #     - MISTRAL_API_KEY=your_api_key
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    # depends_on:
+    #   - vllm
+    # environment:
+    #   - MISTRAL_API_KEY=your_api_key
 
   # vllm:
   #   build: ./vllm
