@@ -16,3 +16,8 @@ app.add_middleware(
 @app.get("/api/hello")
 def read_root():
     return {"message": "Hello depuis FastAPI! ✅"}
+
+
+@app.get("/api/test_api")
+def test_api():
+    return {"message": "test FastAPI! ✅"}
