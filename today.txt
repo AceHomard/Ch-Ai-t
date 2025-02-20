@@ -1,0 +1,30 @@
+📌 2. Ajouter l’authentification
+Objectif
+
+Protéger les requêtes en ajoutant un système de connexion avec JWT.
+✅ Étapes
+
+    Implémente l'auth avec FastAPI & JWT (pyjwt)
+    Ajoute une page de login/register sur Next.js
+    Stocke le token JWT dans localStorage ou httpOnly cookie
+    Envoie le token dans l'en-tête des requêtes du frontend
+
+
+
+Partout sur la suite:
+Créer les routes API /api/login et /api/register côté backend.
+Gérer la réponse du backend et stocker le token JWT (localStorage ou httpOnly cookie).
+Ajouter des validations supplémentaires côté frontend.
+
+
+
+
+📌 3. Gérer la WebSocket avec vLLM
+
+Vu que ton projet utilise vLLM pour la modération des messages Twitch en temps réel, tu devras :
+
+    Ajouter une route WebSocket sur FastAPI (websockets)
+    Faire en sorte que Next.js se connecte à cette WebSocket
+    Envoyer et afficher les messages filtrés en live
+
+👉 On peut bosser ça ensemble si c’est ta prochaine priorité ! 🚀
