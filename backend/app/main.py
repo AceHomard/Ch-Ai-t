@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.routers import auth
 
 app = FastAPI()
 
@@ -13,11 +14,4 @@ app.add_middleware(
 )
 
 
-@app.get("/api/hello")
-def read_root():
-    return {"message": "Hello depuis FastAPI! ✅"}
-
-
-@app.get("/api/test_api")
-def test_api():
-    return {"message": "test FastAPI! ✅"}
+app.include_router(auth.router)

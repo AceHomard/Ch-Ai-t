@@ -13,6 +13,8 @@ services:
       - backend
 
   backend:
+    env_file:
+      - ./backend/.env
     build: ./backend
     ports:
       - "8000:8000"
