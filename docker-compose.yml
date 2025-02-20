@@ -13,9 +13,9 @@ services:
       - backend
 
   backend:
+    build: ./backend
     env_file:
       - ./backend/.env
-    build: ./backend
     ports:
       - "8000:8000"
     volumes:

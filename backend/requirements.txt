@@ -5,3 +5,5 @@ websockets
 python-dotenv
 supabase
 passlib[bcrypt]
+pyJWT
+python-jose[cryptography]==3.3.0
