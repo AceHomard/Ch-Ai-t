@@ -9,7 +9,15 @@ Protéger les requêtes en ajoutant un système de connexion avec JWT.
     Stocke le token JWT dans localStorage ou httpOnly cookie
     Envoie le token dans l'en-tête des requêtes du frontend
 
-Si tu veux partir là-dessus, je peux t’écrire un guide plus détaillé ! 🔥
+
+
+Partout sur la suite:
+Créer les routes API /api/login et /api/register côté backend.
+Gérer la réponse du backend et stocker le token JWT (localStorage ou httpOnly cookie).
+Ajouter des validations supplémentaires côté frontend.
+
+
+
 
 📌 3. Gérer la WebSocket avec vLLM
 
