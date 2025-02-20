@@ -26,14 +26,14 @@ class UserLogin(BaseModel):
     email: str
     password: str
 
-@app.post("/register")
+@app.post("/api/register")
 def register(user: UserRegister):
     if user.email in fake_db:
         raise HTTPException(status_code=400, detail="Email déjà utilisé")
     fake_db[user.email] = hash_password(user.password)
     return {"message": "Utilisateur créé"}
 
-@app.post("/login")
+@app.post("/api/login")
 def login(user: UserLogin):
     if user.email not in fake_db or not verify_password(user.password, fake_db[user.email]):
         raise HTTPException(status_code=401, detail="Identifiants incorrects")

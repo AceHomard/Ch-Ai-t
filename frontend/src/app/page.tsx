@@ -24,9 +24,6 @@ export default function Login() {
     return (
         <div>
             <h2>Connexion</h2>
-            <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" />
-            <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Mot de passe" />
-            <button onClick={handleLogin}>Se connecter</button>
         </div>
     );
 }
