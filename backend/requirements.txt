@@ -1,7 +1,9 @@
-fastapi[all]
+fastapi
 uvicorn
 requests
 websockets
-pydantic
-bcrypt
-pyjwt
+python-dotenv
+supabase
+passlib[bcrypt]
+pyJWT
+python-jose[cryptography]==3.3.0
