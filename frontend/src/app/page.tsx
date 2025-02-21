@@ -1,30 +1,24 @@
 "use client";
-import { useState } from "react";
 
-export default function Login() {
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
+import { useContext, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { AuthContext } from "@/context/AuthContext";
 
-    const handleLogin = async () => {
-        const response = await fetch("http://localhost:8000/login", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email, password }),
-        });
+export default function HomePage() {
+  const authContext = useContext(AuthContext);
+  const router = useRouter();
 
-        if (response.ok) {
-            const data = await response.json();
-            localStorage.setItem("token", data.access_token); // Stockage du token
-            alert("Connexion réussie !");
-        } else {
-            alert("Erreur d’authentification");
-        }
-    };
+  useEffect(() => {
+    if (!authContext?.isAuthenticated) {
+      router.push("/login"); // Redirige vers login si pas authentifié
+    }
+  }, [authContext?.isAuthenticated, router]);
 
+  if (!authContext?.isAuthenticated) {
+    return <p>Redirection en cours...</p>; // Évite un flash de contenu non protégé
+  }
 
-    return (
-        <div>
-            <h2>Connexion</h2>
-        </div>
-    );
+  return <h1>Bienvenue sur la page principale ! 🎉</h1> ;
+  
 }
+
