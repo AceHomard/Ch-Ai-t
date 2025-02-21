@@ -1,6 +1,7 @@
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, Response
 from app.core.security import get_current_user
 from app.core.security import hash_password, verify_password, create_access_token
+from app.core.security import create_refresh_token, verify_token
 from app.db.supabase import supabase
 from pydantic import BaseModel
 
@@ -22,10 +23,7 @@ async def test_supabase(current_user: str = Depends(get_current_user)):
 
 @router.post('/api/signup')
 def signup(user: UserSignup):
-    print(user.username, user.password)  # Vérifie que les données sont bien reçues
-
     hashed_password = hash_password(user.password)
-
     existing_user = supabase.table('user').select('id').eq('username', user.username).execute()
     if existing_user.data:
         raise HTTPException(status_code=400, detail="Username already exists")
@@ -34,24 +32,33 @@ def signup(user: UserSignup):
         "username": user.username,
         "password": hashed_password
     }
-    response = supabase.table('user').insert(user_data).execute()
+    supabase.table('user').insert(user_data).execute()
 
     return {"message": "User created successfully"}
 
 
 @router.post('/api/login')
-def login(user: UserSignup):
-    response = supabase.table('user').select('*').eq('username', user.username).execute()
-    user_data = response.data
+def login(user: UserSignup, response: Response):
+    result = supabase.table('user').select('*').eq('username', user.username).execute()
+    user_data = result.data
 
-    if not user_data:
+    if not user_data or not verify_password(user.password, user_data[0]['password']):
         raise HTTPException(status_code=400, detail="Invalid credentials")
 
-    user_data = user_data[0]  # Récupérer le premier utilisateur trouvé
+    user_data = user_data[0]
+    access_token = create_access_token({"sub": user.username})
+    refresh_token = create_refresh_token({"sub": user.username})
 
-    if not verify_password(user.password, user_data['password']):
-        raise HTTPException(status_code=400, detail="Invalid credentials")
+    # Stocker le refresh token dans un cookie HttpOnly
+    response.set_cookie(key="refresh_token", value=refresh_token, httponly=True, samesite="Strict")
 
-    token = create_access_token(data={"sub": user.username})
+    return {"access_token": access_token, "token_type": "bearer"}
 
-    return {"access_token": token, "token_type": "bearer"}
+@router.post("/api/refresh")
+def refresh_token(response: Response, refresh_token: str = Depends(verify_token)):
+    if not refresh_token:
+        raise HTTPException(status_code=401, detail="Invalid refresh token")
+
+    new_access_token = create_access_token({"sub": refresh_token})
+
+    return {"access_token": new_access_token, "token_type": "bearer"}

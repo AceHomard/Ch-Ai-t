@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useContext } from "react";
-import axios from "axios";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AuthContext } from "@/context/AuthContext";
+import { login, signup } from "@/api/auth"; // Import des fonctions API
 
 interface AuthFormProps {
   mode: "login" | "register";
@@ -20,27 +20,17 @@ const AuthForm: React.FC<AuthFormProps> = ({ mode }) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(""); // Réinitialisation des erreurs
-
+    setError("");
+  
     try {
-      const url = mode === "login" ? "http://localhost:8000/api/login" : "http://localhost:8000/api/signup";
-
-      const requestData = mode === "login"
-        ? { username, password }
-        : { username, password }; // Ajout du username pour l'inscription
-
-      console.log("Sending request to:", url, requestData);
-
-      const response = await axios.post(url, requestData, { withCredentials: true });
-      authContext?.login(response.data.token); // Mise à jour du contexte avec le token
-      router.push("/"); // Redirection vers la page d'accueil ou le dashboard
+      const response = mode === "login"
+        ? await login(username, password)
+        : await signup(username, password);
+  
+      authContext?.login(response.access_token);
+      router.push("/");
     } catch (error) {
-      if (axios.isAxiosError(error) && error.response) {
-        setError(error.response.data.message || "Échec de l'authentification. Vérifiez vos informations.");
-      } else {
-        setError("Échec de l'authentification. Vérifiez vos informations.");
-      }
-      console.error("Erreur d'authentification:", error);
+      setError("Échec de l'authentification. Vérifiez vos informations.");
     }
   };
 
