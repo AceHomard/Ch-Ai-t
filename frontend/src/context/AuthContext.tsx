@@ -1,39 +1,42 @@
 "use client";
 
-import { createContext, useState, ReactNode } from "react";
+import { createContext, useState, useEffect, ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import axios from "axios";
 
-// Définition du type pour le contexte
 interface AuthContextType {
-  token: string | null;
-  login: (newToken: string) => void;
+  isAuthenticated: boolean;
+  login: (token: string) => void;
   logout: () => void;
 }
 
-// Création du contexte avec un type correct
-// export const AuthContext = createContext<AuthContextType | null>(null);
+export const AuthContext = createContext<AuthContextType | null>(null);
 
-export const AuthContext = createContext<AuthContextType>({
-    token: null,
-    login: () => {},
-    logout: () => {},
-  });
-
-  
-// Composant Provider
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [token, setToken] = useState<string | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const router = useRouter();
 
-  
-  const login = (newToken: string) => {
-    setToken(newToken);
+  useEffect(() => {
+    const token = localStorage.getItem("access_token");
+    if (token) {
+      setIsAuthenticated(true);
+    }
+  }, []);
+
+  const login = (token: string) => {
+    localStorage.setItem("access_token", token);
+    setIsAuthenticated(true);
+    router.push("/"); // Redirige vers la page principale après login
   };
 
   const logout = () => {
-    setToken(null);
+    localStorage.removeItem("access_token");
+    setIsAuthenticated(false);
+    router.push("/login"); // Redirige vers login après déconnexion
   };
 
   return (
-    <AuthContext.Provider value={{ token, login, logout }}>
+    <AuthContext.Provider value={{ isAuthenticated, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

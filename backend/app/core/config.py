@@ -7,7 +7,6 @@ load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), "../../.env"))
 class settings:
     SUPABASE_URL = os.getenv("SUPABASE_URL")
     SUPABASE_KEY = os.getenv("SUPABASE_KEY")
-    print('SUPABASE_URL:', SUPABASE_URL)
-
+    SECRET_KEY_JWT = os.getenv("SECRET_KEY", "secret")
 
 settings = settings()

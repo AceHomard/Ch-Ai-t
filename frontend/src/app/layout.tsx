@@ -1,13 +1,11 @@
 import { AuthProvider } from "@/context/AuthContext";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-    return (
-        <html lang="fr">
-            <body>
-                <AuthProvider>
-                    {children}
-                </AuthProvider>
-            </body>
-        </html>
-    );
+  return (
+    <AuthProvider>
+      <html lang="fr">
+        <body>{children}</body>
+      </html>
+    </AuthProvider>
+  );
 }
