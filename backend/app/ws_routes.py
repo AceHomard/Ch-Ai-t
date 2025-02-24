@@ -14,9 +14,6 @@ active_connections: dict[str, List[WebSocket]] = {}
 
 @router.websocket("/ws/{room_id}")
 async def websocket_endpoint(websocket: WebSocket, room_id: str):
-    # Accéder aux cookies via websocket.cookies
-    username = websocket.cookies.get("username")  # Récupère l'username du cookie
-
     await websocket.accept()
 
     if room_id not in active_connections:

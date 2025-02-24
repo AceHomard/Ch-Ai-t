@@ -27,7 +27,6 @@ export default function ChatRoom() {
             })
                 .then(response => response.json())
                 .then(data => {
-                    console.log("Utilisateur connecté :", data.username);
                     setUsername(data.username); // Met à jour l'état avec l'username récupéré
                 })
                 .catch(error => {
