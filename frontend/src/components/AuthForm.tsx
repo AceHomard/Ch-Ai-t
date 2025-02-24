@@ -54,7 +54,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ mode }) => {
         placeholder="Nom d'utilisateur"
         value={username}
         onChange={(e) => setUsername(e.target.value)}
-        className="w-full p-2 border border-gray-300 rounded"
+        className="w-full p-2 border border-gray-300  bg-gray-200 text-black"
         required
         />
         <input
@@ -62,7 +62,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ mode }) => {
           placeholder="Mot de passe"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full p-2 border border-gray-300 rounded"
+          className="w-full p-2 border border-gray-300 rounded bg-gray-200 text-black"
           required
         />
         <button

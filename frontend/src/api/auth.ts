@@ -24,6 +24,7 @@ export const signup = async (username: string, password: string) => {
 export const login = async (username: string, password: string) => {
   try {
     const response: AxiosResponse<{ access_token: string }> = await api.post("/login", { username, password });
+    // Stocker l'access_token dans le localStorage
     localStorage.setItem("access_token", response.data.access_token);
     return response.data;
   } catch (error) {
