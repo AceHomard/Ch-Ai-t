@@ -1,10 +1,9 @@
 from fastapi import APIRouter, HTTPException, Depends, Response
-from app.core.security import get_current_user
 from app.core.security import hash_password, verify_password, create_access_token
 from app.core.security import create_refresh_token, verify_token
 from app.db.supabase import supabase
 from pydantic import BaseModel
-
+from fastapi.security import OAuth2PasswordBearer
 
 # Définition du modèle Pydantic
 class UserSignup(BaseModel):
@@ -14,11 +13,7 @@ class UserSignup(BaseModel):
 
 router = APIRouter()
 
-
-@router.get("/api/test_supabase")
-async def test_supabase(current_user: str = Depends(get_current_user)):
-    data = supabase.table('user').select('*').execute()
-    return data
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/login")
 
 
 @router.post('/api/signup')
@@ -51,7 +46,6 @@ def login(user: UserSignup, response: Response):
 
     # Stocker le refresh token dans un cookie HttpOnly
     response.set_cookie(key="refresh_token", value=refresh_token, httponly=True, samesite="Strict")
-
     return {"access_token": access_token, "token_type": "bearer"}
 
 @router.post("/api/refresh")
@@ -62,3 +56,12 @@ def refresh_token(response: Response, refresh_token: str = Depends(verify_token)
     new_access_token = create_access_token({"sub": refresh_token})
 
     return {"access_token": new_access_token, "token_type": "bearer"}
+
+@router.get("/api/me")
+async def get_current_user(token: str = Depends(oauth2_scheme)):
+    username = verify_token(token)  # Vérifie le token et récupère l'username
+    if username is None:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    
+    # Tu peux ajouter d'autres informations ici comme l'email ou d'autres attributs
+    return {"username": username}
