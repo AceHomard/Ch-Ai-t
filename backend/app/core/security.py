@@ -2,13 +2,9 @@ from passlib.context import CryptContext
 import jwt
 from datetime import datetime, timedelta
 from fastapi.security import OAuth2PasswordBearer
-from fastapi import HTTPException, Depends
 from jose import JWTError, jwt
-from datetime import datetime, timedelta
 from typing import Optional
-from jose import JWTError, jwt
-from fastapi import HTTPException, Depends
-from fastapi.security import OAuth2PasswordBearer
+from fastapi import HTTPException
 from app.core.config import settings
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/login")
@@ -28,12 +24,14 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
+    """Creates an access token with an optional expiration delta"""
     to_encode = data.copy()
     expire = datetime.now() + (expires_delta or timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES))
     to_encode.update({"exp": expire})
     return jwt.encode(to_encode, settings.SECRET_KEY_JWT, algorithm=ALGORITHM)
 
 def create_refresh_token(data: dict):
+    """Creates a refresh token with a fixed expiration time"""
     expire = datetime.now() + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
     data.update({"exp": expire})
     return jwt.encode(data, settings.SECRET_KEY_JWT, algorithm=ALGORITHM)
@@ -41,12 +39,7 @@ def create_refresh_token(data: dict):
 def verify_token(token: str):
     try:
         payload = jwt.decode(token, settings.SECRET_KEY_JWT, algorithms=[ALGORITHM])
+        print(payload.get("sub"))
         return payload.get("sub")
     except JWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
-
-def get_current_user(token: str = Depends(oauth2_scheme)):
-    username = verify_token(token)
-    if username is None:
-        raise HTTPException(status_code=401, detail="Invalid token")
-    return username
