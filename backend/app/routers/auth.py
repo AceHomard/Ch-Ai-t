@@ -64,4 +64,4 @@ async def get_current_user(token: str = Depends(oauth2_scheme)):
         raise HTTPException(status_code=401, detail="Invalid token")
     
     # Tu peux ajouter d'autres informations ici comme l'email ou d'autres attributs
-    return {"username": username}
+    return {"username": username, "user_id": token}

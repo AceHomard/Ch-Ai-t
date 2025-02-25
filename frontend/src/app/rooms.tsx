@@ -1,5 +1,7 @@
+"use client";
+
 import { useEffect, useState } from "react";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 import axios from "axios";
 
 const Rooms = () => {
@@ -8,17 +10,44 @@ const Rooms = () => {
   const router = useRouter();
 
   useEffect(() => {
-    axios.get("http://localhost:8000/rooms").then((response) => {
-      setRooms(response.data.map((room: any) => room.name));
-    });
+    axios
+      .get("http://localhost:8000/rooms")
+      .then((response) => {
+        setRooms(response.data.map((room: any) => room.name));
+      })
+      .catch((error) => {
+        console.error("Erreur lors de la récupération des rooms:", error);
+      });
   }, []);
 
   const createRoom = async () => {
     if (!newRoom.trim()) return;
-    await axios.post("http://localhost:8000/rooms", { name: newRoom });
-    setRooms([...rooms, newRoom]);
-    setNewRoom("");
+    try {
+      const accessToken = localStorage.getItem("access_token");
+      const userResponse = await axios.get("http://localhost:8000/api/me", {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
+      const username = userResponse.data.username;
+  
+      const roomData = {
+        name: newRoom,
+        created_by: username, // Utilisateur actuel
+      };
+      const response = await axios.post("http://localhost:8000/rooms", roomData);
+      const roomId = response.data.id;  // ID de la room récupéré depuis la réponse
+  
+      // Redirige vers la room avec l'ID (et non son nom)
+      router.push(`/chat/${roomId}`);  // Utilisation de roomId (UUID) dans l'URL
+  
+      setRooms([...rooms, newRoom]);
+      setNewRoom("");
+    } catch (error) {
+      console.error("Erreur lors de la création de la room:", error);
+    }
   };
+  
 
   return (
     <div className="p-4">
@@ -36,9 +65,10 @@ const Rooms = () => {
       </div>
       <div className="mt-4">
         <input
-          className="border p-2"
+          className="p-2 border border-gray-300 rounded bg-gray-200 text-black"
           value={newRoom}
           onChange={(e) => setNewRoom(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && createRoom()} // Créer une room avec la touche Entrée
         />
         <button className="ml-2 bg-green-500 text-white p-2" onClick={createRoom}>
           Créer
