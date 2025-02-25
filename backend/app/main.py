@@ -1,6 +1,6 @@
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from app.routers import auth
+from app.routers import auth, friends
 from typing import List
 from app.ws_routes import router as websocket_router
 
@@ -16,7 +16,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
 app.include_router(auth.router)
+app.include_router(friends.router, prefix="/friends")
 
 
 # Stocker les connexions WebSocket actives
