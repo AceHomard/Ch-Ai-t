@@ -30,7 +30,7 @@ const UserSearch = () => {
     );
     alert("Demande d'amis envoyée");
   } catch (error) {
-    alert("Erreur lors de l'envoi de la demande d'amis");
+    alert("Demande d'amis deja envoyée");
     console.error(error);
   }
 };

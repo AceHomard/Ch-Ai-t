@@ -58,9 +58,7 @@ async def get_current_user(token: str = Depends(oauth2_scheme)):
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
 
         # Fetch full user data from Supabase
-        print('mi;chel')
         result = supabase.from_("user").select("*").eq("username", user_id).execute()
-        print('le resultat est', result)
         user_data = result.data
         if not user_data:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")

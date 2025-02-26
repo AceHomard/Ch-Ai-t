@@ -3,8 +3,9 @@ import { useEffect, useState } from "react";
 
 const FriendRequests = () => {
   const [requests, setRequests] = useState([]);
+  const [friends, setFriends] = useState([]);
 
-  // Déplacez la fonction ici
+  // Function to fetch pending friend requests
   const fetchRequests = async () => {
     const token = localStorage.getItem("access_token");
 
@@ -26,12 +27,35 @@ const FriendRequests = () => {
     }
   };
 
-  // Utilisation dans useEffect
+  // Function to fetch accepted friends
+  const fetchFriends = async () => {
+    const token = localStorage.getItem("access_token");
+
+    if (!token) {
+      alert("Vous devez être connecté pour voir vos amis");
+      return;
+    }
+
+    try {
+      const response = await axios.get("http://localhost:8000/friends/friends", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      setFriends(response.data);
+    } catch (error) {
+      alert("Erreur lors de la récupération des amis");
+      console.error(error);
+    }
+  };
+
+  // Fetch both requests and accepted friends when the component mounts
   useEffect(() => {
     fetchRequests();
+    fetchFriends();
   }, []);
 
-  // Répondre à une demande d'amis
+  // Function to respond to a friend request (accept or reject)
   const respondToRequest = async (friendshipId: string, status: string) => {
     const token = localStorage.getItem("access_token");
 
@@ -51,8 +75,9 @@ const FriendRequests = () => {
         }
       );
       alert(`Demande ${status}`);
-      // On refait un fetch après avoir répondu
+      // Refetch both requests and friends after responding
       await fetchRequests();
+      await fetchFriends();
     } catch (error) {
       alert("Erreur lors de la réponse à la demande d'amis");
       console.error(error);
@@ -62,15 +87,34 @@ const FriendRequests = () => {
   return (
     <div>
       <h2>Demandes d'amis en attente</h2>
-      <ul>
-        {requests.map((request) => (
-          <li key={request.id}>
-            {request.username}
-            <button onClick={() => respondToRequest(request.id, "accepted")}>Accepter</button>
-            <button onClick={() => respondToRequest(request.id, "rejected")}>Refuser</button>
-          </li>
-        ))}
-      </ul>
+      {requests.length > 0 ? (
+        <ul>
+          {requests.map((request) => (
+            <li key={request.id}>
+              {request.username}
+              <button onClick={() => respondToRequest(request.id, "accepted")}>
+                Accepter
+              </button>
+              <button onClick={() => respondToRequest(request.id, "rejected")}>
+                Refuser
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>Aucune demande d'amis en attente.</p>
+      )}
+
+      <h2>Amis</h2>
+      {friends.length > 0 ? (
+        <ul>
+          {friends.map((friend) => (
+            <li key={friend.id}>{friend.username}</li>
+          ))}
+        </ul>
+      ) : (
+        <p>Vous n'avez pas encore d'amis.</p>
+      )}
     </div>
   );
 };
