@@ -2,14 +2,28 @@
 
 import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
-import axios from "axios";
+import axios, { AxiosResponse, AxiosError } from "axios";
+
+interface Message {
+    user: string;
+    text: string;
+}
+
+interface RoomResponse {
+    name: string;
+}
+
+interface MessageResponse {
+    username: string;
+    text: string;
+}
 
 export default function ChatRoom() {
     const params = useParams();
-    const roomId = params?.roomId;
+    const roomId = params?.roomId as string;
 
     const [socket, setSocket] = useState<WebSocket | null>(null);
-    const [messages, setMessages] = useState<{ user: string; text: string }[]>([]);
+    const [messages, setMessages] = useState<Message[]>([]);
     const [message, setMessage] = useState("");
     const [username, setUsername] = useState<string | null>(null);
     const [roomName, setRoomName] = useState<string | null>(null);
@@ -25,34 +39,34 @@ export default function ChatRoom() {
             fetch("http://localhost:8000/api/me", {
                 headers: { Authorization: `Bearer ${accessToken}` }
             })
-            .then(res => res.json())
-            .then(data => setUsername(data.username))
-            .catch(err => console.error("Erreur récupération username:", err));
+            .then((res: Response) => res.json())
+            .then((data: { username: string }) => setUsername(data.username))
+            .catch((err: Error) => console.error("Erreur récupération username:", err));
         }
 
         // Récupération du nom de la room
         if (roomId) {
-            axios.get(`http://localhost:8000/rooms/${roomId}`)
-                .then(res => {
+            axios.get<RoomResponse>(`http://localhost:8000/rooms/${roomId}`)
+                .then((res: AxiosResponse<RoomResponse>) => {
                     setRoomName(res.data.name);
                     setIsLoading(false);
                 })
-                .catch(err => {
+                .catch((err: AxiosError) => {
                     console.error("Erreur récupération room:", err);
                     setIsLoading(false);
                 });
 
             // Récupération des anciens messages
-            axios.get(`http://localhost:8000/rooms/${roomId}/messages`, { params: { limit: 10 } })
-                .then(res => {
+            axios.get<MessageResponse[]>(`http://localhost:8000/rooms/${roomId}/messages`, { params: { limit: 10 } })
+                .then((res: AxiosResponse<MessageResponse[]>) => {
                     // On inverse l'ordre pour afficher du plus ancien au plus récent
                     const reversedMessages = res.data.reverse();
-                    setMessages(reversedMessages.map((msg: any) => ({
+                    setMessages(reversedMessages.map((msg: MessageResponse) => ({
                         user: msg.username,
                         text: msg.text
                     })));
                 })
-                .catch(err => console.error("Erreur récupération messages:", err));
+                .catch((err: AxiosError) => console.error("Erreur récupération messages:", err));
         }
     }, [roomId]);
 
@@ -61,8 +75,18 @@ export default function ChatRoom() {
         if (roomId && username) {
             const ws = new WebSocket(`ws://localhost:8000/ws/${roomId}`);
 
+            ws.onopen = () => {
+                console.log("Connection ouverte", username);
+            };
+
+            ws.onerror = (event) => {
+                console.error("Erreur de WebSocket", event);
+                // Si la connexion échoue (utilisateur non autorisé), redirige l'utilisateur
+                router.push("/"); // Redirige vers la page d'accueil ou une autre page d'erreur
+            };
+
             ws.onmessage = (event) => {
-                const receivedMessage = JSON.parse(event.data);
+                const receivedMessage: MessageResponse = JSON.parse(event.data);
                 
                 // On ajoute seulement les messages des autres utilisateurs
                 if (receivedMessage.username !== username) {
@@ -96,7 +120,6 @@ export default function ChatRoom() {
             setMessage(""); // Réinitialise le message après envoi
         }
     };
-
 
     if (!roomId || isLoading) return <p>Chargement...</p>;
 

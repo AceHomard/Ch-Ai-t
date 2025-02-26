@@ -1,9 +1,14 @@
+# app/models/room.py
 from pydantic import BaseModel
-from uuid import UUID  # Import UUID pour le type approprié
+from typing import List
+from uuid import UUID
+from datetime import datetime
 
 class RoomCreate(BaseModel):
     name: str
-    created_by: str  # Utilisateur qui a créé la room
 
 class Room(RoomCreate):
-    id: UUID  # Utilisation de UUID au lieu de str
+    id: UUID
+    created_by: UUID
+    allowed_users: List[UUID] = []
+    created_at: datetime

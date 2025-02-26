@@ -1,31 +1,52 @@
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Depends
 from typing import List
 from app.models.room import RoomCreate, Room
 from app.models.message import Message  # Crée un modèle Pydantic pour les messages
 from app.db.supabase import supabase  # Assure-toi d'avoir une connexion à Supabase
-
+from app.core.security import get_current_user
+from app.models.user import User
 router = APIRouter()
 
+
 @router.get("/rooms", response_model=List[Room])
-async def get_rooms():
+async def get_rooms(user: User = Depends(get_current_user)):
     try:
         # Récupérer la liste des rooms depuis Supabase
         response = supabase.from_("rooms").select("*").execute()
+        
         if not response.data:
             return []  # Retourne une liste vide si aucune room n'est trouvée
-        return response.data
+
+        # Filtrer les rooms pour ne retourner que celles dont l'utilisateur fait partie
+        rooms = [
+            room for room in response.data 
+            if str(user.id) in [str(uid) for uid in room.get("allowed_users", [])]
+        ]
+        
+        return rooms
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Erreur lors de la récupération des rooms: {str(e)}")
 
+
 @router.post("/rooms", response_model=Room)
-async def create_room(room: RoomCreate):
-    # Insérer la room dans la table "rooms" de Supabase
-    response = supabase.from_("rooms").insert(room.dict()).execute()
+async def create_room(
+    room: RoomCreate,
+    user: User = Depends(get_current_user)
+):
+    """
+    Crée une room et ajoute le créateur dans allowed_users.
+    """
+    data = room.dict()
+    data["created_by"] = str(user.id)
+    data["allowed_users"] = [str(user.id)]  # Le créateur est automatiquement autorisé
+
+    response = supabase.from_("rooms").insert(data).execute()
 
     if response.data:
         return response.data[0]
     else:
         raise HTTPException(status_code=400, detail="Erreur lors de la création de la room")
+
 
 @router.get("/rooms/{room_id}", response_model=Room)
 async def get_room(room_id: str):
