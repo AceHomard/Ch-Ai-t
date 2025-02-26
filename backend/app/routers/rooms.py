@@ -42,7 +42,7 @@ async def get_room(room_id: str):
 @router.get("/rooms/{room_id}/messages", response_model=List[Message])
 async def get_messages(
     room_id: str,
-    limit: int = Query(50, description="Nombre de messages à récupérer"),
+    limit: int = Query(10, description="Nombre de messages à récupérer"),
     offset: int = Query(0, description="Offset pour la pagination"),
 ):
     try:
@@ -50,7 +50,7 @@ async def get_messages(
             supabase.from_("messages")
             .select("*")
             .eq("room_id", room_id)
-            .order("created_at", desc=True)
+            .order("created_at", desc=True)  # Mettre `desc=False` pour du plus ancien au plus récent
             .range(offset, offset + limit - 1)
             .execute()
         )

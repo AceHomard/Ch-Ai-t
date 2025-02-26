@@ -39,7 +39,6 @@ def create_refresh_token(data: dict):
 def verify_token(token: str):
     try:
         payload = jwt.decode(token, settings.SECRET_KEY_JWT, algorithms=[ALGORITHM])
-        print(payload.get("sub"))
         return payload.get("sub")
     except JWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
