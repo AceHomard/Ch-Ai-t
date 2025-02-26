@@ -11,7 +11,7 @@ const UserSearch = () => {
   };
 
   const sendFriendRequest = async (friendId: string) => {
-  const token = localStorage.getItem("access_token"); // Assuming you store it in localStorage
+  const token = localStorage.getItem("access_token");
 
   if (!token) {
     alert("Vous devez être connecté pour envoyer une demande d'amis");
@@ -19,21 +19,27 @@ const UserSearch = () => {
   }
 
   try {
-    await axios.post(
+    // Ensure friendId is correctly formatted, e.g., as a UUID string
+    const response = await axios.post(
       "http://localhost:8000/friends/request",
       { friend_id: friendId },
       {
         headers: {
-          Authorization: `Bearer ${token}`,  // Add the token here
+          Authorization: `Bearer ${token}`,
         },
       }
     );
     alert("Demande d'amis envoyée");
   } catch (error) {
-    alert("Demande d'amis deja envoyée");
-    console.error(error);
+    // Handle the error more specifically if possible
+    if (error.response && error.response.data) {
+      alert(`Erreur: ${error.response.data.detail || "Demande d'amis déjà envoyée"}`);
+    } else {
+      alert("Erreur lors de l'envoi de la demande d'amis");
+    }
   }
 };
+
 
   return (
     <div>

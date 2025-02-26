@@ -29,16 +29,19 @@ async def send_friend_request(request: FriendshipRequest, user: User = Depends(g
     if user.id == request.friend_id:
         raise HTTPException(status_code=400, detail="Vous ne pouvez pas vous ajouter en ami")
 
+    # Always store the smaller ID first for uniqueness
     user_id = min(user.id, request.friend_id)
     friend_id = max(user.id, request.friend_id)
 
+    # Check if a friendship already exists in any direction
     existing_request = supabase.from_("friendships").select("*").or_(
-        f"(user_id.eq.{user_id},friend_id.eq.{friend_id})"
+        f"user_id.eq.{user_id},friend_id.eq.{friend_id},user_id.eq.{friend_id},friend_id.eq.{user_id}"
     ).execute()
 
     if existing_request.data:
-        raise HTTPException(status_code=400, detail="Demande déjà envoyée ou amitié existante")
+        raise HTTPException(status_code=400, detail="Une demande existe déjà ou vous êtes déjà amis")
 
+    # Create the friendship request
     friendship = {
         "user_id": user.id,
         "friend_id": request.friend_id,
@@ -49,12 +52,12 @@ async def send_friend_request(request: FriendshipRequest, user: User = Depends(g
 
 
 
+
+
 @router.get("/pending")
 async def get_pending_requests(user: User = Depends(get_current_user)):
-    # Get all pending requests where the current user is the recipient
     requests = supabase.from_("friendships").select("id, user_id, status").eq("friend_id", user.id).eq("status", "pending").execute()
 
-    # Fetch the usernames of those who sent the request
     pending_requests = []
     for req in requests.data:
         sender = supabase.from_("user").select("username").eq("id", req["user_id"]).execute()
@@ -69,12 +72,10 @@ async def get_pending_requests(user: User = Depends(get_current_user)):
 
 @router.post("/response")
 async def respond_to_friend_request(response: FriendshipResponse, user: User = Depends(get_current_user)):
-    # Vérifier si la demande existe
     friendship = supabase.from_("friendships").select("*").eq("id", response.friendship_id).eq("friend_id", user.id).execute()
     if not friendship.data:
         raise HTTPException(status_code=404, detail="Demande introuvable")
 
-    # Mettre à jour le statut de la demande
     supabase.from_("friendships").update({"status": response.status}).eq("id", response.friendship_id).execute()
     return {"message": f"Demande d'amis {response.status}"}
 
