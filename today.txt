@@ -1,9 +1,0 @@
-📌 3. Gérer la WebSocket avec vLLM
-
-Vu que ton projet utilise vLLM pour la modération des messages Twitch en temps réel, tu devras :
-
-    Ajouter une route WebSocket sur FastAPI (websockets)
-    Faire en sorte que Next.js se connecte à cette WebSocket
-    Envoyer et afficher les messages filtrés en live
-
-👉 On peut bosser ça ensemble si c’est ta prochaine priorité ! 🚀
