@@ -1,9 +1,9 @@
 export const connectWebSocket = (roomId: string, onMessage: (msg: string) => void) => {
     const socket = new WebSocket(`ws://localhost:8000/ws/${roomId}`);
   
-    socket.onopen = () => console.log("WebSocket connecté !");
+    socket.onopen = () => {};
     socket.onmessage = (event) => onMessage(event.data);
-    socket.onclose = () => console.log("WebSocket déconnecté.");
+    socket.onclose = () => {};
     socket.onerror = (error) => console.error("Erreur WebSocket :", error);
   
     return socket;

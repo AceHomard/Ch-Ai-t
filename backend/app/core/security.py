@@ -12,7 +12,7 @@ from app.core.config import settings
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/login")
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 15
+ACCESS_TOKEN_EXPIRE_MINUTES = 60
 REFRESH_TOKEN_EXPIRE_DAYS = 7
 
 
@@ -44,7 +44,6 @@ def create_refresh_token(data: dict):
 def verify_token(token: str):
     try:
         payload = jwt.decode(token, settings.SECRET_KEY_JWT, algorithms=[ALGORITHM])
-        print(payload.get("sub"))
         return payload.get("sub")
     except JWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
