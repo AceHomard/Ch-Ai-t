@@ -3,7 +3,7 @@ from pydantic import BaseModel, EmailStr, Field
 
 class User(BaseModel):
     username: str
-    email: str
+    id: str
 
 
 class UserSignup(BaseModel):
