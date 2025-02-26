@@ -23,7 +23,6 @@ async def search_users(query: str):
     result = supabase.from_("user").select("*").ilike("username", f"%{query}%").execute()
     return result.data
 
-
 @router.post("/request")
 async def send_friend_request(request: FriendshipRequest, user: User = Depends(get_current_user)):
     if user.id == request.friend_id:
@@ -33,13 +32,13 @@ async def send_friend_request(request: FriendshipRequest, user: User = Depends(g
     user_id = min(user.id, request.friend_id)
     friend_id = max(user.id, request.friend_id)
 
-    # Check if a friendship already exists in any direction
+    # Check if a friendship already exists in either direction
     existing_request = supabase.from_("friendships").select("*").or_(
-        f"user_id.eq.{user_id},friend_id.eq.{friend_id},user_id.eq.{friend_id},friend_id.eq.{user_id}"
+        f"user_id.eq.{user_id},friend_id.eq.{friend_id}"
     ).execute()
-
+    
     if existing_request.data:
-        raise HTTPException(status_code=400, detail="Une demande existe déjà ou vous êtes déjà amis")
+        raise HTTPException(status_code=400, detail="Demande déjà envoyée ou amitié existante")
 
     # Create the friendship request
     friendship = {
@@ -49,9 +48,6 @@ async def send_friend_request(request: FriendshipRequest, user: User = Depends(g
     }
     result = supabase.from_("friendships").insert(friendship).execute()
     return {"message": "Demande d'amis envoyée", "friendship_id": result.data[0]["id"]}
-
-
-
 
 
 @router.get("/pending")

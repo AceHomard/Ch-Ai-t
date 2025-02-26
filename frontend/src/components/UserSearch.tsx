@@ -43,7 +43,7 @@ const UserSearch = () => {
 
   return (
     <div>
-      <input type="text" value={query} onChange={(e) => setQuery(e.target.value)} />
+      <input type="text" value={query} className="p-2 border border-gray-300 rounded bg-gray-200 text-black" onChange={(e) => setQuery(e.target.value)} />
       <button onClick={handleSearch}>Rechercher</button>
       <ul>
         {results.map((user) => (
