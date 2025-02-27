@@ -1,12 +1,13 @@
 import axios from "axios";
 import { useState } from "react";
+import api from "@/api/auth"; // Assure-toi que le chemin est correct
 
 const UserSearch = () => {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
 
   const handleSearch = async () => {
-    const response = await axios.get(`http://localhost:8000/friends/search?query=${query}`);
+    const response = await api.get(`http://localhost:8000/friends/search?query=${query}`);
     setResults(response.data);
   };
 
@@ -20,7 +21,7 @@ const UserSearch = () => {
 
   try {
     // Ensure friendId is correctly formatted, e.g., as a UUID string
-    const response = await axios.post(
+    const response = await api.post(
       "http://localhost:8000/friends/request",
       { friend_id: friendId },
       {

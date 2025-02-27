@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import axios, { AxiosResponse, AxiosError } from "axios";
+// import axios, { AxiosResponse, AxiosError } from "axios";
+import api from "@/api/auth"; // Assure-toi que le chemin est correct
 
 interface Room {
     id: string;
@@ -21,7 +22,7 @@ const Rooms = () => {
         const accessToken = getAccessToken();
 
         if (accessToken) {
-            axios
+            api
                 .get<Room[]>("http://localhost:8000/rooms", {
                     headers: {
                         Authorization: `Bearer ${accessToken}`,
@@ -42,7 +43,7 @@ const Rooms = () => {
         if (!newRoom.trim()) return;
         try {
             const accessToken = localStorage.getItem("access_token");
-            const userResponse = await axios.get("http://localhost:8000/api/me", {
+            const userResponse = await api.get("http://localhost:8000/api/me", {
                 headers: { Authorization: `Bearer ${accessToken}` },
             });
             const username = userResponse.data.username;
@@ -51,7 +52,7 @@ const Rooms = () => {
                 name: newRoom,
                 created_by: username, // Bien que le backend utilise get_current_user, ce champ sera écrasé
             };
-            const response: AxiosResponse<{ id: string }> = await axios.post("http://localhost:8000/rooms", roomData, {
+            const response: AxiosResponse<{ id: string }> = await api.post("http://localhost:8000/rooms", roomData, {
                 headers: { Authorization: `Bearer ${accessToken}` },
             });
             const roomId = response.data.id;

@@ -1,5 +1,6 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
+import api from "@/api/auth"; // Assure-toi que le chemin est correct
 
 const FriendRequests = () => {
   const [requests, setRequests] = useState([]);
@@ -15,7 +16,7 @@ const FriendRequests = () => {
     }
 
     try {
-      const response = await axios.get("http://localhost:8000/friends/pending", {
+      const response = await api.get("http://localhost:8000/friends/pending", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -37,7 +38,7 @@ const FriendRequests = () => {
     }
 
     try {
-      const response = await axios.get("http://localhost:8000/friends/friends", {
+      const response = await api.get("http://localhost:8000/friends/friends", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -65,7 +66,7 @@ const FriendRequests = () => {
     }
 
     try {
-      await axios.post(
+      await api.post(
         "http://localhost:8000/friends/response",
         { friendship_id: friendshipId, status },
         {

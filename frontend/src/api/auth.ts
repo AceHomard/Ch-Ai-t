@@ -38,6 +38,7 @@ export const refreshToken = async (): Promise<string> => {
   try {
     const response: AxiosResponse<{ access_token: string }> = await api.post("/refresh");
     localStorage.setItem("access_token", response.data.access_token);
+    setAccessToken(response.data.access_token);  // 🔥 Met à jour l'état
     return response.data.access_token;
   } catch (error) {
     console.error("Erreur lors du refresh :", error);
@@ -74,3 +75,14 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+api.interceptors.request.use((config) => {
+    const token = localStorage.getItem("access_token"); // Récupère toujours la dernière version
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  });
+
+  
+export default api;
