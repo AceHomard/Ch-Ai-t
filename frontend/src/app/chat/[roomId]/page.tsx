@@ -1,9 +1,7 @@
 "use client";
 
-import { useParams } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
-import axios from "axios";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Rooms from "../../rooms";
 import FriendsPage from "../../friends/page";
 import api from "@/api/auth"; // Assure-toi que le chemin est correct
@@ -80,9 +78,22 @@ export default function ChatRoom() {
 
 
     useEffect(() => {
-        if (roomId && username) {
-            const token = encodeURIComponent(localStorage.getItem("access_token") || "");
-            const ws = new WebSocket(`ws://localhost:8000/ws/${roomId}?token=${token}`);
+        const setupWebSocket = async () => {
+            if (!roomId || !username) return;
+
+            let token = accessToken;
+            if (!token) {
+                try {
+                    token = await refreshToken(); // 🔄 Rafraîchit le token si nécessaire
+                    setAccessToken(token);  // Mets à jour ton state ici
+                } catch (error) {
+                    console.error("Impossible de rafraîchir le token, redirection...");
+                    router.push("/login");
+                    return;
+                }
+            }
+
+            const ws = new WebSocket(`ws://localhost:8000/ws/${roomId}?token=${encodeURIComponent(token)}`);
 
             ws.onopen = () => console.log("Connexion WebSocket ouverte", username);
             ws.onclose = (event) => { if (event.code === 1008) router.push("/"); };
@@ -96,8 +107,11 @@ export default function ChatRoom() {
 
             setSocket(ws);
             return () => ws.close();
-        }
-    }, [roomId, username]);
+        };
+
+        setupWebSocket();
+    }, [roomId, username, accessToken]); // Toujours écouter accessToken
+
 
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -122,12 +136,12 @@ export default function ChatRoom() {
                     <h1 className="text-2xl font-bold mb-4">Salon : {roomName}</h1>
                     <div className="border p-4 h-96 overflow-y-auto flex flex-col space-y-2">
                         {messages.map((msg, index) => (
-                            <div
-                                key={index}
-                                className={`p-2 my-2 rounded-md max-w-[80%] ${msg.user === username ? "ml-auto bg-blue-500 text-white" : "mr-auto bg-gray-200 text-black"}`}
-                            >
-                                <strong>{msg.user}</strong>: {msg.text}
-                            </div>
+                        <div
+                            key={index}
+                            className={`p-2 my-2 rounded-md max-w-[80%] ${msg.user === username ? "ml-auto bg-blue-500 text-white" : "mr-auto bg-gray-200 text-black"}`}
+                        >
+                            <strong>{msg.user}</strong>: {msg.text}
+                        </div>
                         ))}
                         <div ref={messagesEndRef} />
                     </div>

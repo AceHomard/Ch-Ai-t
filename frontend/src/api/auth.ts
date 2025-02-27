@@ -1,6 +1,6 @@
 import axios, { AxiosError, AxiosResponse } from "axios";
 
-const API_BASE_URL = "http://localhost:8000/api"; // À mettre dans un fichier .env en prod
+const API_BASE_URL = "http://localhost:8000"; // À mettre dans un fichier .env en prod
 
 // Création d'une instance Axios avec configuration par défaut
 const api = axios.create({
@@ -23,7 +23,7 @@ export const signup = async (username: string, password: string) => {
 // Fonction pour se connecter
 export const login = async (username: string, password: string) => {
   try {
-    const response: AxiosResponse<{ access_token: string }> = await api.post("/login", { username, password });
+    const response: AxiosResponse<{ access_token: string }> = await api.post("/api/login", { username, password });
     // Stocker l'access_token dans le localStorage
     localStorage.setItem("access_token", response.data.access_token);
     return response.data;
@@ -36,9 +36,8 @@ export const login = async (username: string, password: string) => {
 // Fonction pour rafraîchir le token
 export const refreshToken = async (): Promise<string> => {
   try {
-    const response: AxiosResponse<{ access_token: string }> = await api.post("/refresh");
+    const response: AxiosResponse<{ access_token: string }> = await api.post("/api/refresh");
     localStorage.setItem("access_token", response.data.access_token);
-    setAccessToken(response.data.access_token);  // 🔥 Met à jour l'état
     return response.data.access_token;
   } catch (error) {
     console.error("Erreur lors du refresh :", error);
