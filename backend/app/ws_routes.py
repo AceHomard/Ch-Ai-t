@@ -2,50 +2,72 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect, HTTPException
 from typing import List
 from app.models.message import Message
 from app.db.supabase import supabase
+from uuid import UUID
+from app.core.security import get_current_user
+
 
 router = APIRouter()
 active_connections: dict[str, List[WebSocket]] = {}
 
+
 @router.websocket("/ws/{room_id}")
 async def websocket_endpoint(websocket: WebSocket, room_id: str):
-    await websocket.accept()
+    # Extraction du token depuis les query parameters
+    token = websocket.query_params.get("token")
+    if not token:
+        await websocket.close(code=1008, reason="Token manquant")
+        return
 
     try:
-        # Récupérer l'user_id à partir du token d'accès ou de l'username
-        username = None
-        data = await websocket.receive_json()
-        username = data.get("username")
-        user_response = supabase.from_("user").select("id").eq("username", username).execute()
+        # Authentification de l'utilisateur
+        user = await get_current_user(token=token)
+        user_id = str(user.id)
+    except HTTPException as e:
+        await websocket.close(code=e.status_code, reason=e.detail)
+        return
+    except Exception:
+        await websocket.close(code=1008, reason="Token invalide")
+        return
 
-        if not user_response.data:
-            raise HTTPException(status_code=403, detail="User not found or not authorized")
+    # Vérification des permissions
+    room_response = supabase.from_("rooms").select("allowed_users").eq("id", room_id).execute()
+    if not room_response.data:
+        await websocket.close(code=1008, reason="Room introuvable")
+        return
 
-        user_id = user_response.data[0]["id"]
+    allowed_users = room_response.data[0].get("allowed_users", [])
+    if user_id not in allowed_users:
+        await websocket.close(code=1008, reason="Accès refusé")
+        return
 
-        # Récupérer la room depuis Supabase
-        room_response = supabase.from_("rooms").select("*").eq("id", room_id).execute()
+    # Connexion WebSocket
+    await websocket.accept()
 
-        if not room_response.data:
-            raise HTTPException(status_code=404, detail="Room not found")
+    # Gestion des connexions actives
+    if room_id not in active_connections:
+        active_connections[room_id] = []
+    active_connections[room_id].append(websocket)
 
-        room = room_response.data[0]
-        print(f"User ID: {user_id}")
-        print(f"Allowed Users: {room['allowed_users']}")
-        if user_id not in room["allowed_users"]:
-            print("User not authorized")
-            raise HTTPException(status_code=403, detail="User not authorized to join this room")
-
-
-        # Si l'utilisateur est autorisé, ajoute la connexion à la liste des connexions actives
-        if room_id not in active_connections:
-            active_connections[room_id] = []
-        active_connections[room_id].append(websocket)
-
+    try:
         while True:
             data = await websocket.receive_json()
 
-            # Gérer le message comme d'habitude...
-            message = Message(**data)
+            # Convertir room_id en UUID avant de créer l'objet Message
+            data["room_id"] = str(UUID(data["room_id"]))  # Conversion de room_id en UUID
+
+            # Récupérer l'user_id en utilisant l'username
+            username = data["username"]
+            user_response = supabase.from_("user").select("id").eq("username", username).execute()
+            if user_response.data:
+                user_id = user_response.data[0]["id"]
+                data["user_id"] = user_id
+            else:
+                continue  # Ignorer le message si l'utilisateur n'est pas trouvé
+
+            # Créer et valider le message
+            message = Message(**data)  # Valider les données
+
+            # 🔥 **Sauvegarde du message dans Supabase**
             response = supabase.from_("messages").insert({
                 "room_id": message.room_id,
                 "user_id": message.user_id,
@@ -54,7 +76,7 @@ async def websocket_endpoint(websocket: WebSocket, room_id: str):
                 "created_at": message.created_at
             }).execute()
 
-            # Diffuser le message aux autres utilisateurs
+            # 🔥 **Diffuser le message à toutes les connexions dans la room**
             for connection in active_connections[room_id]:
                 await connection.send_json({
                     "room_id": message.room_id,
@@ -65,18 +87,6 @@ async def websocket_endpoint(websocket: WebSocket, room_id: str):
                 })
 
     except WebSocketDisconnect:
-        # Gérer la déconnexion en vérifiant d'abord si la room existe dans les connexions actives
-        if room_id in active_connections:
-            try:
-                active_connections[room_id].remove(websocket)
-                if not active_connections[room_id]:  # Si plus personne, supprimer la room active
-                    del active_connections[room_id]
-            except ValueError:
-                pass  # Ignore si la connexion WebSocket n'existe plus dans la liste
-        else:
-            pass  # La room n'existe pas, rien à faire
-
-    except Exception as e:
-        # Fermer la connexion si l'utilisateur n'est pas autorisé
-        await websocket.close()
-        raise HTTPException(status_code=403, detail=f"WebSocket connection error: {str(e)}")
+        active_connections[room_id].remove(websocket)
+        if not active_connections[room_id]:  # Si plus personne, supprimer la room active
+            del active_connections[room_id]

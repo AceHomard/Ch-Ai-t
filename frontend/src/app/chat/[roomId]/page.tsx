@@ -3,6 +3,7 @@
 import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
 import axios, { AxiosResponse, AxiosError } from "axios";
+import { useRouter } from "next/navigation";
 
 interface Message {
     user: string;
@@ -21,6 +22,7 @@ interface MessageResponse {
 export default function ChatRoom() {
     const params = useParams();
     const roomId = params?.roomId as string;
+    const router = useRouter();
 
     const [socket, setSocket] = useState<WebSocket | null>(null);
     const [messages, setMessages] = useState<Message[]>([]);
@@ -32,62 +34,77 @@ export default function ChatRoom() {
     // Récupérer l'username et le nom de la room
     useEffect(() => {
         const getAccessToken = () => localStorage.getItem("access_token");
-        
+
         // Récupération de l'username
         const accessToken = getAccessToken();
         if (accessToken) {
             fetch("http://localhost:8000/api/me", {
                 headers: { Authorization: `Bearer ${accessToken}` }
             })
-            .then((res: Response) => res.json())
-            .then((data: { username: string }) => setUsername(data.username))
-            .catch((err: Error) => console.error("Erreur récupération username:", err));
+                .then((res: Response) => res.json())
+                .then((data: { username: string }) => setUsername(data.username))
+                .catch((err: Error) => console.error("Erreur récupération username:", err));
         }
 
         // Récupération du nom de la room
         if (roomId) {
-            axios.get<RoomResponse>(`http://localhost:8000/rooms/${roomId}`)
-                .then((res: AxiosResponse<RoomResponse>) => {
-                    setRoomName(res.data.name);
-                    setIsLoading(false);
-                })
-                .catch((err: AxiosError) => {
-                    console.error("Erreur récupération room:", err);
-                    setIsLoading(false);
-                });
+            // Vérifier l'accès à la room
+            axios.get(`http://localhost:8000/rooms/${roomId}/check-access`, {
+                headers: { Authorization: `Bearer ${localStorage.getItem("access_token")}` }
+            })
+                .then(() => {
+                    // Charger le nom de la room et les messages
+                    axios.get(`http://localhost:8000/rooms/${roomId}`)
+                        .then(res => {
+                            setRoomName(res.data.name);
+                            setIsLoading(false);
+                        })
+                        .catch(err => {
+                            console.error("Erreur récupération room:", err);
+                            setIsLoading(false);
+                        });
 
-            // Récupération des anciens messages
-            axios.get<MessageResponse[]>(`http://localhost:8000/rooms/${roomId}/messages`, { params: { limit: 10 } })
-                .then((res: AxiosResponse<MessageResponse[]>) => {
-                    // On inverse l'ordre pour afficher du plus ancien au plus récent
-                    const reversedMessages = res.data.reverse();
-                    setMessages(reversedMessages.map((msg: MessageResponse) => ({
-                        user: msg.username,
-                        text: msg.text
-                    })));
+                    axios.get(`http://localhost:8000/rooms/${roomId}/messages`, { params: { limit: 10 } })
+                        .then(res => {
+                            const reversedMessages = res.data.reverse();
+                            setMessages(reversedMessages.map((msg: any) => ({
+                                user: msg.username,
+                                text: msg.text
+                            })));
+                        })
+                        .catch(err => console.error("Erreur récupération messages:", err));
                 })
-                .catch((err: AxiosError) => console.error("Erreur récupération messages:", err));
+                .catch(err => {
+                    console.error("Accès refusé:", err);
+                    router.push("/"); // Rediriger vers la page d'accueil
+                });
         }
     }, [roomId]);
 
     // Connexion WebSocket
     useEffect(() => {
         if (roomId && username) {
-            const ws = new WebSocket(`ws://localhost:8000/ws/${roomId}`);
+            const token = encodeURIComponent(localStorage.getItem("access_token") || "");
+            const ws = new WebSocket(`ws://localhost:8000/ws/${roomId}?token=${token}`);
 
             ws.onopen = () => {
                 console.log("Connection ouverte", username);
             };
 
-            ws.onerror = (event) => {
-                console.error("Erreur de WebSocket", event);
-                // Si la connexion échoue (utilisateur non autorisé), redirige l'utilisateur
-                router.push("/"); // Redirige vers la page d'accueil ou une autre page d'erreur
+            ws.onclose = (event) => {
+                if (event.code === 1008) {
+                    router.push("/");
+                }
+            };
+
+            ws.onerror = (error) => {
+                console.error("Erreur WebSocket", error);
+                router.push("/");
             };
 
             ws.onmessage = (event) => {
                 const receivedMessage: MessageResponse = JSON.parse(event.data);
-                
+
                 // On ajoute seulement les messages des autres utilisateurs
                 if (receivedMessage.username !== username) {
                     setMessages(prev => [...prev, {
@@ -126,13 +143,13 @@ export default function ChatRoom() {
     return (
         <div className="flex flex-col items-center justify-center min-h-screen p-4">
             <h1 className="text-2xl font-bold mb-4">Salon : {roomName}</h1>
-            
+
             <div className="border p-4 w-full max-w-md h-64 overflow-y-auto flex flex-col space-y-2">
                 {messages.map((msg, index) => (
                     <div
                         key={index}
-                        className={`p-2 my-2 rounded-md max-w-[80%] ${msg.user === username 
-                            ? "ml-auto bg-blue-500 text-white" 
+                        className={`p-2 my-2 rounded-md max-w-[80%] ${msg.user === username
+                            ? "ml-auto bg-blue-500 text-white"
                             : "mr-auto bg-gray-200 text-black"}`}
                     >
                         <strong>{msg.user}</strong>: {msg.text}
@@ -149,7 +166,7 @@ export default function ChatRoom() {
                     placeholder="Écrivez un message..."
                     className="w-full p-2 border rounded bg-gray-200 text-black"
                 />
-                <button 
+                <button
                     onClick={sendMessage}
                     className="mt-2 w-full bg-blue-500 text-white p-2 rounded hover:bg-blue-600"
                 >

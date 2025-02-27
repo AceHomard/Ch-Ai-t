@@ -78,3 +78,15 @@ async def get_messages(
         return response.data
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Erreur lors de la récupération des messages: {str(e)}")
+
+@router.get("/rooms/{room_id}/check-access")
+async def check_access(room_id: str, user: User = Depends(get_current_user)):
+    room_response = supabase.from_("rooms").select("allowed_users").eq("id", room_id).execute()
+    if not room_response.data:
+        raise HTTPException(status_code=404, detail="Room not found")
+
+    allowed_users = room_response.data[0].get("allowed_users", [])
+    if str(user.id) not in allowed_users:
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    return {"message": "Access granted"}
