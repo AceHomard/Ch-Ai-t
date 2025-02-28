@@ -108,6 +108,16 @@ async def websocket_endpoint(websocket: WebSocket, room_id: str):
                 "created_at": message.created_at
             }).execute()
 
+            # 🔥 **Diffuser le message à toutes les connexions dans la room**
+            for connection in active_connections[room_id]:
+                await connection.send_json({
+                    "room_id": message.room_id,
+                    "user_id": message.user_id,
+                    "username": message.username,
+                    "text": message.text,
+                    "created_at": message.created_at
+                })
+                
             # If the message text starts with "/mistral", call the Mistral API
             if data.get("text", "").startswith("/mistral"):
                 prompt = data["text"].replace("/mistral", "").strip()
@@ -130,17 +140,6 @@ async def websocket_endpoint(websocket: WebSocket, room_id: str):
                     supabase.from_("messages").insert(ai_message).execute()
                     for connection in active_connections[room_id]:
                         await connection.send_json(ai_message)
-                continue
-
-            # 🔥 **Diffuser le message à toutes les connexions dans la room**
-            for connection in active_connections[room_id]:
-                await connection.send_json({
-                    "room_id": message.room_id,
-                    "user_id": message.user_id,
-                    "username": message.username,
-                    "text": message.text,
-                    "created_at": message.created_at
-                })
 
     except WebSocketDisconnect:
         active_connections[room_id].remove(websocket)

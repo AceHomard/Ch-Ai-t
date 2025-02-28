@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useState, useEffect, useRef, useContext } from "react";
 import Rooms from "../../rooms";
 import FriendsPage from "../../friends/page";
-import api from "@/api/auth"; // Assure-toi que le chemin est correct
+import api, { refreshToken } from "@/api/auth";
+import { AuthContext } from "@/context/AuthContext";
 
 interface Message {
     user: string;
@@ -25,6 +26,7 @@ export default function ChatRoom() {
     const roomId = params?.roomId as string;
     const router = useRouter();
     const messagesEndRef = useRef<HTMLDivElement | null>(null);
+    const authContext = useContext(AuthContext);
 
     const [socket, setSocket] = useState<WebSocket | null>(null);
     const [messages, setMessages] = useState<Message[]>([]);
@@ -32,21 +34,26 @@ export default function ChatRoom() {
     const [username, setUsername] = useState<string | null>(null);
     const [roomName, setRoomName] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
-    const [accessToken, setAccessToken] = useState(() => localStorage.getItem("access_token"));
 
+    // Récupérer username via /api/me avec le token du contexte
     useEffect(() => {
-        if (accessToken) {
-            fetch("http://localhost:8000/api/me", {
-                headers: { Authorization: `Bearer ${accessToken}` }
+        if (authContext?.accessToken) {
+            api.get("http://localhost:8000/api/me", {
+                headers: { Authorization: `Bearer ${authContext.accessToken}` }
             })
-                .then((res) => res.json())
-                .then((data) => setUsername(data.username))
+                .then((res) => {
+                    console.log("Réponse de /api/me:", res.data);
+                    setUsername(res.data.username);
+                })
                 .catch((err) => console.error("Erreur récupération username:", err));
-        } // 🔥 Réexécute si le token change
+        }
+    }, [authContext?.accessToken]);
 
-        if (roomId) {
+    // Récupérer room et messages
+    useEffect(() => {
+        if (roomId && authContext?.accessToken) {
             api.get(`http://localhost:8000/rooms/${roomId}/check-access`, {
-                headers: { Authorization: `Bearer ${localStorage.getItem("access_token")}` }
+                headers: { Authorization: `Bearer ${authContext.accessToken}` }
             })
                 .then(() => {
                     api.get<RoomResponse>(`http://localhost:8000/rooms/${roomId}`)
@@ -74,26 +81,28 @@ export default function ChatRoom() {
                     router.push("/");
                 });
         }
-    }, [roomId, accessToken]);
+    }, [roomId, authContext?.accessToken]);
 
-
+    // Setup WebSocket dès que roomId, username et token sont définis
     useEffect(() => {
         const setupWebSocket = async () => {
             if (!roomId || !username) return;
 
-            let token = accessToken;
+            // Utilisez directement le token du localStorage
+            let token = localStorage.getItem("access_token");
+
+            // Rafraîchir si nécessaire
             if (!token) {
                 try {
-                    token = await refreshToken(); // 🔄 Rafraîchit le token si nécessaire
-                    setAccessToken(token);  // Mets à jour ton state ici
+                    token = await refreshToken();
+                    authContext.setAccessToken(token);
                 } catch (error) {
-                    console.error("Impossible de rafraîchir le token, redirection...");
                     router.push("/login");
                     return;
                 }
             }
 
-            const ws = new WebSocket(`ws://localhost:8000/ws/${roomId}?token=${encodeURIComponent(token)}`);
+            const ws = new WebSocket(`ws://localhost:8000/ws/${roomId}?token=${encodeURIComponent(token!)}`);
 
             ws.onopen = () => console.log("Connexion WebSocket ouverte", username);
             ws.onclose = (event) => { if (event.code === 1008) router.push("/"); };
@@ -110,8 +119,7 @@ export default function ChatRoom() {
         };
 
         setupWebSocket();
-    }, [roomId, username, accessToken]); // Toujours écouter accessToken
-
+    }, [roomId, username, authContext?.accessToken]);
 
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -135,14 +143,17 @@ export default function ChatRoom() {
                 <div className="flex flex-col flex-grow border p-4 bg-white rounded shadow-lg">
                     <h1 className="text-2xl font-bold mb-4">Salon : {roomName}</h1>
                     <div className="border p-4 h-96 overflow-y-auto flex flex-col space-y-2">
-                        {messages.map((msg, index) => (
-                        <div
-                            key={index}
-                            className={`p-2 my-2 rounded-md max-w-[80%] ${msg.user === username ? "ml-auto bg-blue-500 text-white" : "mr-auto bg-gray-200 text-black"}`}
-                        >
-                            <strong>{msg.user}</strong>: {msg.text}
-                        </div>
-                        ))}
+                        {messages.map((msg, index) => {
+                            console.log(`Message ${index}:`, msg.user, "vs", username);
+                            return (
+                                <div
+                                    key={index}
+                                    className={`p-2 my-2 rounded-md max-w-[80%] ${msg.user === username ? "ml-auto bg-blue-500 text-white" : "mr-auto bg-gray-200 text-black"}`}
+                                >
+                                    <strong>{msg.user}</strong>: {msg.text}
+                                </div>
+                            );
+                        })}
                         <div ref={messagesEndRef} />
                     </div>
                     <div className="mt-4 flex">
