@@ -4,10 +4,43 @@ from app.models.message import Message
 from app.db.supabase import supabase
 from uuid import UUID
 from app.core.security import get_current_user
+from app.core.config import settings
+from mistralai import Mistral
 
 
 router = APIRouter()
 active_connections: dict[str, List[WebSocket]] = {}
+
+
+async def check_mistral_user():
+    mistral_user_result = supabase.from_("user").select("id").eq("username", "Mistral").execute()
+    if mistral_user_result.data and len(mistral_user_result.data) > 0:
+        mistral_user_id = mistral_user_result.data[0]["id"]
+    else:
+        # Create the Mistral user if not present (use a placeholder password)
+        create_result = supabase.from_("user").insert({
+            "username": "Mistral",
+            "password": "MISTRAL_PLACEHOLDER"
+        }).execute()
+        mistral_user_id = create_result.data[0]["id"]
+    return mistral_user_id
+
+
+async def call_mistral_api(prompt: str) -> str:
+    api_key = settings.MISTRAL_API_KEY
+    model = "mistral-large-latest"
+    client = Mistral(api_key=api_key)
+
+    chat_response = client.chat.complete(
+        model=model,
+        messages=[
+            {
+                "role": "user",
+                "content": prompt,
+            },
+        ]
+    )
+    return (chat_response.choices[0].message.content)
 
 
 @router.websocket("/ws/{room_id}")
@@ -54,7 +87,6 @@ async def websocket_endpoint(websocket: WebSocket, room_id: str):
 
             # Convertir room_id en UUID avant de créer l'objet Message
             data["room_id"] = str(UUID(data["room_id"]))  # Conversion de room_id en UUID
-
             # Récupérer l'user_id en utilisant l'username
             username = data["username"]
             user_response = supabase.from_("user").select("id").eq("username", username).execute()
@@ -68,7 +100,7 @@ async def websocket_endpoint(websocket: WebSocket, room_id: str):
             message = Message(**data)  # Valider les données
 
             # 🔥 **Sauvegarde du message dans Supabase**
-            response = supabase.from_("messages").insert({
+            supabase.from_("messages").insert({
                 "room_id": message.room_id,
                 "user_id": message.user_id,
                 "username": message.username,
@@ -85,6 +117,29 @@ async def websocket_endpoint(websocket: WebSocket, room_id: str):
                     "text": message.text,
                     "created_at": message.created_at
                 })
+                
+            # If the message text starts with "/mistral", call the Mistral API
+            if data.get("text", "").startswith("/mistral"):
+                prompt = data["text"].replace("/mistral", "").strip()
+                if prompt:
+                    try:
+                        ai_response_text = await call_mistral_api(prompt)
+                    except Exception as e:
+                        ai_response_text = f"Error from Mistral: {str(e)}"
+                    mistral_id = await check_mistral_user()
+                    print('stp le print qui fonctionne', mistral_id)
+                    ai_message = {
+                        "room_id": data["room_id"],
+                        "user_id": mistral_id,
+                        "username": "Mistral",
+                        "text": ai_response_text,
+                        "created_at": data.get("created_at")
+                    }
+
+                    # Optionally save the AI message to your database here
+                    supabase.from_("messages").insert(ai_message).execute()
+                    for connection in active_connections[room_id]:
+                        await connection.send_json(ai_message)
 
     except WebSocketDisconnect:
         active_connections[room_id].remove(websocket)

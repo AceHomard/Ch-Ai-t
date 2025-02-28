@@ -8,5 +8,6 @@ class settings:
     SUPABASE_URL = os.getenv("SUPABASE_URL")
     SUPABASE_KEY = os.getenv("SUPABASE_KEY")
     SECRET_KEY_JWT = os.getenv("SECRET_KEY", "secret")
+    MISTRAL_API_KEY = os.getenv("MISTRAL_API_KEY")
 
 settings = settings()
