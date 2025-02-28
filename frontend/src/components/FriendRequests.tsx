@@ -1,120 +1,122 @@
-import axios from "axios";
+"use client";
+
 import { useEffect, useState } from "react";
+import api from "@/api/auth"; // Ton instance Axios avec intercepteur
+import { AxiosResponse, AxiosError } from "axios";
+
+interface FriendRequest {
+  id: string;
+  // Ajoute ici les autres champs que tu utilises, par exemple 'from' ou 'message', etc.
+}
+
+interface Friend {
+  id: string;
+  // Ajoute ici les autres champs que tu utilises, par exemple 'username', etc.
+}
 
 const FriendRequests = () => {
-  const [requests, setRequests] = useState([]);
-  const [friends, setFriends] = useState([]);
+  // Stocke le token dans l'état
+  const [accessToken, setAccessToken] = useState<string | null>(() => localStorage.getItem("access_token"));
+  const [requests, setRequests] = useState<FriendRequest[]>([]);
+  const [friends, setFriends] = useState<Friend[]>([]);
 
-  // Function to fetch pending friend requests
-  const fetchRequests = async () => {
+  // Mettre à jour le token au montage
+  useEffect(() => {
     const token = localStorage.getItem("access_token");
+    setAccessToken(token);
+  }, []);
 
-    if (!token) {
+  // Fonction pour récupérer les demandes d'amis
+  const fetchRequests = async () => {
+    if (!accessToken) {
       alert("Vous devez être connecté pour voir les demandes d'amis");
       return;
     }
 
     try {
-      const response = await axios.get("http://localhost:8000/friends/pending", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+      const response: AxiosResponse<FriendRequest[]> = await api.get("/friends/pending", {
+        headers: { Authorization: `Bearer ${accessToken}` },
       });
       setRequests(response.data);
-    } catch (error) {
+    } catch (error: AxiosError) {
       alert("Erreur lors de la récupération des demandes d'amis");
       console.error(error);
     }
   };
 
-  // Function to fetch accepted friends
+  // Fonction pour récupérer les amis acceptés
   const fetchFriends = async () => {
-    const token = localStorage.getItem("access_token");
-
-    if (!token) {
+    if (!accessToken) {
       alert("Vous devez être connecté pour voir vos amis");
       return;
     }
 
     try {
-      const response = await axios.get("http://localhost:8000/friends/friends", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+      const response: AxiosResponse<Friend[]> = await api.get("/friends/friends", {
+        headers: { Authorization: `Bearer ${accessToken}` },
       });
       setFriends(response.data);
-    } catch (error) {
+    } catch (error: AxiosError) {
       alert("Erreur lors de la récupération des amis");
       console.error(error);
     }
   };
 
-  // Fetch both requests and accepted friends when the component mounts
+  // Fetch des demandes et amis lorsque le token est disponible
   useEffect(() => {
-    fetchRequests();
-    fetchFriends();
-  }, []);
+    if (accessToken) {
+      fetchRequests();
+      fetchFriends();
+    }
+  }, [accessToken]);
 
-  // Function to respond to a friend request (accept or reject)
+  // Fonction pour répondre à une demande d'ami (accepter ou rejeter)
   const respondToRequest = async (friendshipId: string, status: string) => {
-    const token = localStorage.getItem("access_token");
-
-    if (!token) {
+    if (!accessToken) {
       alert("Vous devez être connecté pour répondre aux demandes d'amis");
       return;
     }
 
     try {
-      await axios.post(
-        "http://localhost:8000/friends/response",
+      await api.post(
+        "/friends/response",
         { friendship_id: friendshipId, status },
         {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          headers: { Authorization: `Bearer ${accessToken}` },
         }
       );
       alert(`Demande ${status}`);
-      // Refetch both requests and friends after responding
+      // Rafraîchir les demandes et amis après la réponse
       await fetchRequests();
       await fetchFriends();
-    } catch (error) {
+    } catch (error: AxiosError) {
       alert("Erreur lors de la réponse à la demande d'amis");
       console.error(error);
     }
   };
 
   return (
-    <div>
-      <h2>Demandes d'amis en attente</h2>
-      {requests.length > 0 ? (
-        <ul>
-          {requests.map((request) => (
-            <li key={request.id}>
-              {request.username}
-              <button onClick={() => respondToRequest(request.id, "accepted")}>
-                Accepter
-              </button>
-              <button onClick={() => respondToRequest(request.id, "rejected")}>
-                Refuser
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p>Aucune demande d'amis en attente.</p>
-      )}
+    <div className="p-4">
+      <h1 className="text-xl font-bold">Demandes d'amis</h1>
+      <ul>
+        {requests.map((req) => (
+          <li key={req.id}>
+            {/* Affiche ici les informations de la demande */}
+            {/* Par exemple, un bouton pour accepter : */}
+            <button onClick={() => respondToRequest(req.id, "accepted")}>Accepter</button>
+            <button onClick={() => respondToRequest(req.id, "rejected")}>Refuser</button>
+          </li>
+        ))}
+      </ul>
+      <h1 className="text-xl font-bold mt-4">Amis</h1>
+      <ul>
+        {friends.map((friend) => (
+          <li key={friend.id}>
+            {friend.username} {/* Affiche le username au lieu de l'id */}
+          </li>
+        ))}
+      </ul>
 
-      <h2>Amis</h2>
-      {friends.length > 0 ? (
-        <ul>
-          {friends.map((friend) => (
-            <li key={friend.id}>{friend.username}</li>
-          ))}
-        </ul>
-      ) : (
-        <p>Vous n'avez pas encore d'amis.</p>
-      )}
     </div>
   );
 };

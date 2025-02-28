@@ -2,10 +2,12 @@
 
 import { createContext, useState, useEffect, ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import axios from "axios";
 
 interface AuthContextType {
   isAuthenticated: boolean;
+  isAuthLoading: boolean;
+  accessToken: string | null;
+  setAccessToken: (token: string | null) => void;
   login: (token: string) => void;
   logout: () => void;
 }
@@ -13,30 +15,49 @@ interface AuthContextType {
 export const AuthContext = createContext<AuthContextType | null>(null);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const router = useRouter();
+  const [accessToken, setAccessToken] = useState<string | null>(() =>
+    typeof window !== "undefined" ? localStorage.getItem("access_token") : null
+  );
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(!!accessToken);
+  const [isAuthLoading, setIsAuthLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    const token = localStorage.getItem("access_token");
-    if (token) {
-      setIsAuthenticated(true);
+    if (typeof window !== "undefined") {
+      const token = localStorage.getItem("access_token");
+      setAccessToken(token);
+      setIsAuthenticated(!!token);
+      setIsAuthLoading(false);
     }
   }, []);
 
   const login = (token: string) => {
     localStorage.setItem("access_token", token);
+    setAccessToken(token);
     setIsAuthenticated(true);
-    router.push("/"); // Redirige vers la page principale après login
+    setIsAuthLoading(false);
+    router.push("/");
   };
 
   const logout = () => {
     localStorage.removeItem("access_token");
+    setAccessToken(null);
     setIsAuthenticated(false);
-    router.push("/login"); // Redirige vers login après déconnexion
+    setIsAuthLoading(false);
+    router.push("/login");
   };
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, login, logout }}>
+    <AuthContext.Provider
+      value={{
+        isAuthenticated,
+        isAuthLoading,
+        accessToken,
+        setAccessToken,
+        login,
+        logout,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

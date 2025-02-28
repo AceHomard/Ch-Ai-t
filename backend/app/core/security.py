@@ -8,7 +8,7 @@ from jose import JWTError, jwt
 from typing import Optional
 from fastapi import HTTPException, Depends, status
 from app.core.config import settings
-
+from fastapi import WebSocket
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/login")
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 ALGORITHM = "HS256"
