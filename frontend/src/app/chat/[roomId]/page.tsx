@@ -6,6 +6,7 @@ import Rooms from "../../rooms";
 import FriendsPage from "../../friends/page";
 import api, { refreshToken } from "@/api/auth";
 import { AuthContext } from "@/context/AuthContext";
+import InviteFriends from "@/components/InviteFriends";
 
 interface Message {
     user: string;
@@ -14,7 +15,9 @@ interface Message {
 
 interface RoomResponse {
     name: string;
-}
+    allowed_users: string[]; // Liste des IDs autorisés
+  }
+  
 
 interface MessageResponse {
     username: string;
@@ -34,6 +37,7 @@ export default function ChatRoom() {
     const [username, setUsername] = useState<string | null>(null);
     const [roomName, setRoomName] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [allowedUsers, setAllowedUsers] = useState<string[]>([]);
 
     // Récupérer username via /api/me avec le token du contexte
     useEffect(() => {
@@ -59,6 +63,7 @@ export default function ChatRoom() {
                     api.get<RoomResponse>(`http://localhost:8000/rooms/${roomId}`)
                         .then(res => {
                             setRoomName(res.data.name);
+                            setAllowedUsers(res.data.allowed_users); // Stocke la liste des utilisateurs autorisés
                             setIsLoading(false);
                         })
                         .catch(err => {
@@ -136,45 +141,46 @@ export default function ChatRoom() {
 
     if (!roomId || isLoading) return <p>Chargement...</p>;
 
-    return (
-        <div className="flex flex-col items-center justify-center min-h-screen p-4">
-            <div className="flex w-full max-w-4xl gap-4">
-                <Rooms />
-                <div className="flex flex-col flex-grow border p-4 bg-white rounded shadow-lg">
-                    <h1 className="text-2xl font-bold mb-4">Salon : {roomName}</h1>
-                    <div className="border p-4 h-96 overflow-y-auto flex flex-col space-y-2">
-                        {messages.map((msg, index) => {
-                            console.log(`Message ${index}:`, msg.user, "vs", username);
-                            return (
-                                <div
-                                    key={index}
-                                    className={`p-2 my-2 rounded-md max-w-[80%] ${msg.user === username ? "ml-auto bg-blue-500 text-white" : "mr-auto bg-gray-200 text-black"}`}
-                                >
-                                    <strong>{msg.user}</strong>: {msg.text}
-                                </div>
-                            );
-                        })}
-                        <div ref={messagesEndRef} />
-                    </div>
-                    <div className="mt-4 flex">
-                        <input
-                            type="text"
-                            value={message}
-                            onChange={(e) => setMessage(e.target.value)}
-                            onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-                            placeholder="Écrivez un message..."
-                            className="flex-grow p-2 border rounded bg-gray-200 text-black"
-                        />
-                        <button
-                            onClick={sendMessage}
-                            className="ml-2 bg-blue-500 text-white p-2 rounded hover:bg-blue-600"
-                        >
-                            Envoyer
-                        </button>
-                    </div>
-                </div>
-                <FriendsPage />
-            </div>
+  return (
+    <div className="flex flex-col items-center justify-center min-h-screen p-4">
+      <div className="flex w-full max-w-4xl gap-4">
+        <Rooms />
+        <div className="flex flex-col flex-grow border p-4 bg-white rounded shadow-lg">
+          <h1 className="text-2xl font-bold mb-4">Salon : {roomName}</h1>
+          <div className="border p-4 h-96 overflow-y-auto flex flex-col space-y-2">
+            {messages.map((msg, index) => (
+              <div
+                key={index}
+                className={`p-2 my-2 rounded-md max-w-[80%] ${
+                  msg.user === username ? "ml-auto bg-blue-500 text-white" : "mr-auto bg-gray-200 text-black"
+                }`}
+              >
+                <strong>{msg.user}</strong>: {msg.text}
+              </div>
+            ))}
+            <div ref={messagesEndRef} />
+          </div>
+          <div className="mt-4 flex">
+            <input
+              type="text"
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && sendMessage()}
+              placeholder="Écrivez un message..."
+              className="flex-grow p-2 border rounded bg-gray-200 text-black"
+            />
+            <button
+              onClick={sendMessage}
+              className="ml-2 bg-blue-500 text-white p-2 rounded hover:bg-blue-600"
+            >
+              Envoyer
+            </button>
+          </div>
+          {/* Ajout du composant d'invitation */}
+          <InviteFriends roomId={roomId} allowedUsers={allowedUsers} updateAllowedUsers={setAllowedUsers} />
         </div>
-    );
+        <FriendsPage />
+      </div>
+    </div>
+  );
 }
