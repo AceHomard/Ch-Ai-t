@@ -32,7 +32,7 @@ def signup(user: UserSignup):
     }
     supabase.table('user').insert(user_data).execute()
 
-    return {"message": "User created successfully"}
+    return {"message": "User created successfully, please log in"}
 
 
 @router.post('/api/login')

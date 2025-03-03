@@ -11,7 +11,7 @@ interface AuthFormProps {
 }
 
 const AuthForm: React.FC<AuthFormProps> = ({ mode }) => {
-//   const [email, setEmail] = useState("");
+  //   const [email, setEmail] = useState("");
   const [username, setUsername] = useState(""); // Ajout du champ username
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -21,14 +21,20 @@ const AuthForm: React.FC<AuthFormProps> = ({ mode }) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-  
+
     try {
-      const response = mode === "login"
-        ? await login(username, password)
-        : await signup(username, password);
-  
-      authContext?.login(response.access_token);
-      router.push("/");
+      let response;
+      if (mode === "login") {
+        // Si l'utilisateur veut se connecter
+        response = await login(username, password);
+        authContext?.login(response.access_token);
+        router.push("/"); // Redirige vers la page d'accueil après un login réussi
+      } else {
+        // Si l'utilisateur veut s'inscrire
+        await signup(username, password); // Effectue l'inscription
+        setError(""); // Efface le message d'erreur (si présent)
+        router.push("/login"); // Redirige vers la page de login après un signup réussi
+      }
     } catch (error) {
       setError("Échec de l'authentification. Vérifiez vos informations.");
     }
@@ -50,12 +56,12 @@ const AuthForm: React.FC<AuthFormProps> = ({ mode }) => {
           required
         /> */}
         <input
-        type="text"
-        placeholder="Nom d'utilisateur"
-        value={username}
-        onChange={(e) => setUsername(e.target.value)}
-        className="w-full p-2 border border-gray-300  bg-gray-200 text-black"
-        required
+          type="text"
+          placeholder="Nom d'utilisateur"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          className="w-full p-2 border border-gray-300  bg-gray-200 text-black"
+          required
         />
         <input
           type="password"
