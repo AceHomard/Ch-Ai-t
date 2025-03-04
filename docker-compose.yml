@@ -11,6 +11,7 @@ services:
     - /app/.next
     depends_on:
       - backend
+    # tmpfs: []  # Désactive explicitement tmpfs pour ce service
 
   backend:
     build: ./backend
@@ -25,12 +26,39 @@ services:
     # environment:
     #   - MISTRAL_API_KEY=your_api_key
 
-  # vllm:
-  #   build: ./vllm
-  #   ports:
-  #     - "8001:8001"
-  #   deploy:
-  #     resources:
-  #       reservations:
-  #         devices:
-  #           - capabilities: [gpu]
+#   vllm:
+#     build: ./vllm
+#     ports:
+#       - "8001:8001"
+#     deploy:
+#       resources:
+#         reservations:
+#           devices:
+#             - capabilities: [gpu]
+
+
+# services:
+#   frontend:
+#     build:
+#       context: ./frontend
+#       target: dev
+#     ports: ["3000:3000"]
+#     volumes:
+#       - ./frontend:/app
+#       - node_modules:/app/node_modules
+#       - ./frontend/.next:/app/.next  # Persiste le cache de build
+#     depends_on:
+#       - backend
+#     tmpfs: []  # Désactive explicitement tmpfs pour ce service
+
+#   backend:
+#     build: ./backend
+#     env_file: ./backend/.env
+#     ports: ["8000:8000"]
+#     volumes:
+#       - ./backend:/app
+#       - backend_data:/data  # Exemple pour les données persistantes
+
+# volumes:
+#   node_modules:
+#   backend_data:

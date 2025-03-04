@@ -106,7 +106,7 @@ async def invite_to_room(
         room = room_response.data[0]
         
         # Vérifier que l'utilisateur connecté est autorisé à inviter (par exemple, est le créateur)
-        if str(user.id) != room["created_by"]:
+        if str(user.id) not in room["allowed_users"]:
             raise HTTPException(status_code=403, detail="Not allowed to invite users to this room")
         
         # Log : afficher la liste actuelle des allowed_users
