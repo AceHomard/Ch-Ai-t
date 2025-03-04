@@ -6,7 +6,7 @@ import { AxiosResponse, AxiosError } from "axios";
 
 interface FriendRequest {
   id: string;
-  // Ajoute ici les autres champs que tu utilises, par exemple 'from' ou 'message', etc.
+  username: string; // Now includes the sender’s username
 }
 
 interface Friend {
@@ -99,15 +99,14 @@ const FriendRequests = () => {
     <div className="p-4">
       <h1 className="text-xl font-bold">Demandes d'amis</h1>
       <ul>
-        {requests.map((req) => (
-          <li key={req.id}>
-            {/* Affiche ici les informations de la demande */}
-            {/* Par exemple, un bouton pour accepter : */}
-            <button onClick={() => respondToRequest(req.id, "accepted")}>Accepter</button>
-            <button onClick={() => respondToRequest(req.id, "rejected")}>Refuser</button>
-          </li>
-        ))}
-      </ul>
+  {requests.map((req) => (
+    <li key={req.id}>
+      {req.username} {/* Display the sender's username */}
+      <button onClick={() => respondToRequest(req.id, "accepted")}>Accepter</button>
+      <button onClick={() => respondToRequest(req.id, "rejected")}>Refuser</button>
+    </li>
+  ))}
+</ul>
       <h1 className="text-xl font-bold mt-4">Amis</h1>
       <ul>
         {friends.map((friend) => (
