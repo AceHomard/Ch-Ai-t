@@ -49,7 +49,7 @@ const Rooms = () => {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       const username = userResponse.data.username;
-  
+
       const roomData = {
         name: newRoom,
         created_by: username, // Ce champ sera écrasé par le backend via get_current_user
@@ -77,10 +77,11 @@ const Rooms = () => {
           rooms.map((room: Room, index: number) => (
             <div
               key={index}
-              className="p-2 border cursor-pointer"
+              className="p-4 bg-white dark:bg-gray-800 rounded-lg shadow-md cursor-pointer 
+                         hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200"
               onClick={() => router.push(`/chat/${room.id}`)}
             >
-              {room.name}
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{room.name}</h3>
             </div>
           ))
         )}
