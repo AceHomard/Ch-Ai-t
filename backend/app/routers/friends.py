@@ -19,24 +19,29 @@ class FriendshipResponse(BaseModel):
 
 
 @router.get("/search", response_model=List[User])
-async def search_users(query: str):
-    result = supabase.from_("user").select("*").ilike("username", f"%{query}%").execute()
+async def search_users(query: str, current_user: User = Depends(get_current_user)):
+    mistral_username = "Mistral"
+    result = (
+        supabase.from_("user")
+        .select("*")
+        .ilike("username", f"%{query}%")
+        .neq("id", current_user.id)
+        .neq("username", mistral_username)
+        .execute()
+    )
     return result.data
+
 
 @router.post("/request")
 async def send_friend_request(request: FriendshipRequest, user: User = Depends(get_current_user)):
     if user.id == request.friend_id:
         raise HTTPException(status_code=400, detail="Vous ne pouvez pas vous ajouter en ami")
 
-    # Always store the smaller ID first for uniqueness
-    user_id = min(user.id, request.friend_id)
-    friend_id = max(user.id, request.friend_id)
-
     # Check if a friendship already exists in either direction
     existing_request = supabase.from_("friendships").select("*").or_(
-        f"user_id.eq.{user_id},friend_id.eq.{friend_id}"
+        f"and(user_id.eq.{user.id},friend_id.eq.{request.friend_id}),and(user_id.eq.{request.friend_id},friend_id.eq.{user.id})"
     ).execute()
-    
+
     if existing_request.data:
         raise HTTPException(status_code=400, detail="Demande déjà envoyée ou amitié existante")
 

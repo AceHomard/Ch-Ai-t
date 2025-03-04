@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Query, Depends
+from fastapi import APIRouter, HTTPException, Query, Depends, Body
 from typing import List
 from app.models.room import RoomCreate, Room
 from app.models.message import Message  # Crée un modèle Pydantic pour les messages
@@ -90,3 +90,39 @@ async def check_access(room_id: str, user: User = Depends(get_current_user)):
         raise HTTPException(status_code=403, detail="Access denied")
 
     return {"message": "Access granted"}
+
+
+@router.post("/rooms/{room_id}/invite", response_model=Room)
+async def invite_to_room(
+    room_id: str, 
+    friend_id: str = Body(..., embed=True),
+    user: User = Depends(get_current_user)
+):
+    try:
+        # Récupérer la room
+        room_response = supabase.from_("rooms").select("*").eq("id", room_id).execute()
+        if not room_response.data:
+            raise HTTPException(status_code=404, detail="Room not found")
+        room = room_response.data[0]
+        
+        # Vérifier que l'utilisateur connecté est autorisé à inviter (par exemple, est le créateur)
+        if str(user.id) not in room["allowed_users"]:
+            raise HTTPException(status_code=403, detail="Not allowed to invite users to this room")
+        
+        # Log : afficher la liste actuelle des allowed_users
+        print(f"Room allowed_users avant mise à jour: {room.get('allowed_users', [])}")
+        
+        # Ajouter friend_id à allowed_users s'il n'est pas déjà présent
+        allowed = set(room.get("allowed_users", []))
+        if friend_id not in allowed:
+            allowed.add(friend_id)
+            update_response = supabase.from_("rooms").update({"allowed_users": list(allowed)}).eq("id", room_id).execute()
+            if not update_response.data:
+                raise HTTPException(status_code=400, detail="Erreur lors de la mise à jour de la room")
+            room = update_response.data[0]
+        
+        print(f"Room allowed_users après mise à jour: {room.get('allowed_users', [])}")
+        return room
+    except Exception as e:
+        print("Erreur dans invite_to_room:", e)
+        raise HTTPException(status_code=500, detail=f"Erreur interne: {str(e)}")

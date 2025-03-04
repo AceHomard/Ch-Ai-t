@@ -12,7 +12,7 @@ const api = axios.create({
 // Fonction pour s'inscrire
 export const signup = async (username: string, password: string) => {
   try {
-    const response: AxiosResponse = await api.post("/signup", { username, password });
+    const response: AxiosResponse = await api.post("/api/signup", { username, password });
     return response.data;
   } catch (error) {
     console.error("Erreur lors de l'inscription :", error);

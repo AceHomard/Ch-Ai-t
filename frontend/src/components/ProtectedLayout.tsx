@@ -13,24 +13,5 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
     return <>{children}</>;
   }
 
-  return (
-    <div className="flex flex-col h-screen">
-      <div className="flex flex-grow">
-        {/* Colonne de gauche : Rooms */}
-        <aside className="w-1/4 bg-gray-200 p-4 overflow-y-auto">
-          <h2 className="text-lg font-semibold">Salons</h2>
-          <Rooms />
-        </aside>
-
-        {/* Contenu principal */}
-        <main className="flex-1 bg-white p-4">{children}</main>
-
-        {/* Colonne de droite : Friends & Search */}
-        <aside className="w-1/4 bg-gray-200 p-4 overflow-y-auto">
-          <h2 className="text-lg font-semibold">Amis & Recherche</h2>
-          <FriendsPage />
-        </aside>
-      </div>
-    </div>
-  );
+  return <>{children}</>;
 }
