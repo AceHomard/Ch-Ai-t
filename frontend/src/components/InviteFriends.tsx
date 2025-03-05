@@ -36,7 +36,7 @@ const InviteFriends = ({ roomId, allowedUsers, updateAllowedUsers }: InviteFrien
           headers: { Authorization: `Bearer ${accessToken}` },
         });
         setFriends(response.data);
-      } catch (error: AxiosError) {
+      } catch (error: any) {
         console.error("Erreur lors de la récupération des amis", error);
       }
     };
@@ -58,7 +58,7 @@ const InviteFriends = ({ roomId, allowedUsers, updateAllowedUsers }: InviteFrien
       const updatedAllowed: string[] = response.data.allowed_users;
       updateAllowedUsers(updatedAllowed);
       alert("Invitation envoyée avec succès !");
-    } catch (error: AxiosError) {
+    } catch (error: any) {
       console.error("Erreur lors de l'invitation", error);
       alert("Erreur lors de l'invitation");
     }
