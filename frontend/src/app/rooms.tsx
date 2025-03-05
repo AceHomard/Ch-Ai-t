@@ -62,7 +62,7 @@ const Rooms = () => {
             router.push(`/chat/${roomId}`);
             setRooms([...rooms, { id: roomId, name: newRoom }]);
             setNewRoom("");
-        } catch (error: AxiosError) {
+        } catch (error: any) {
             console.error("Erreur lors de la création de la room:", error);
         }
     };

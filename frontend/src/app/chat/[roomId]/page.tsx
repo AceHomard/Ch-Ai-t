@@ -100,7 +100,7 @@ export default function ChatRoom() {
             if (!token) {
                 try {
                     token = await refreshToken();
-                    authContext.setAccessToken(token);
+                    authContext?.setAccessToken(token);
                 } catch (error) {
                     router.push("/login");
                     return;
@@ -163,7 +163,7 @@ export default function ChatRoom() {
 
                 <h1 className="text-3xl font-semibold text-center mb-4">{roomName}</h1>
                 <div className="flex flex-col flex-grow overflow-y-auto bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
-                    {messages.map((msg, index) => (
+                    {messages.map((msg: Message, index: number) => (
                         <div
                             key={index}
                             className={`p-3 my-2 rounded-xl max-w-[75%] ${msg.user === username ? "ml-auto bg-blue-500 text-white" : "mr-auto bg-gray-300 dark:bg-gray-700 text-black dark:text-white"
@@ -181,8 +181,8 @@ export default function ChatRoom() {
                     <input
                         type="text"
                         value={message}
-                        onChange={(e) => setMessage(e.target.value)}
-                        onKeyDown={(e) => e.key === "Enter" && sendMessage()}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setMessage(e.target.value)}
+                        onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => e.key === "Enter" && sendMessage()}
                         placeholder="Écrivez un message..."
                         className="flex-grow p-3 rounded-lg bg-gray-200 dark:bg-gray-700 text-black dark:text-white outline-none"
                     />

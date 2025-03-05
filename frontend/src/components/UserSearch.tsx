@@ -4,7 +4,7 @@ import api from "@/api/auth"; // Assure-toi que le chemin est correct
 
 const UserSearch = () => {
     const [query, setQuery] = useState("");
-    const [results, setResults] = useState([]);
+    const [results, setResults] = useState<{ id: string; username: string }[]>([]);
 
     const handleSearch = async () => {
         const response = await api.get(`http://localhost:8000/friends/search?query=${query}`);
@@ -33,7 +33,7 @@ const UserSearch = () => {
             alert("Demande d'amis envoyée");
         } catch (error) {
             // Handle the error more specifically if possible
-            if (error.response && error.response.data) {
+            if (axios.isAxiosError(error) && error.response && error.response.data) {
                 alert(`Erreur: ${error.response.data.detail || "Demande d'amis déjà envoyée"}`);
             } else {
                 alert("Erreur lors de l'envoi de la demande d'amis");

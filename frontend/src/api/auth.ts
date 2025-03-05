@@ -1,4 +1,8 @@
-import axios, { AxiosError, AxiosResponse } from "axios";
+import axios, { AxiosError, AxiosResponse, InternalAxiosRequestConfig } from "axios";
+
+interface CustomAxiosRequestConfig extends InternalAxiosRequestConfig {
+  _retry?: boolean;
+}
 
 const API_BASE_URL = "http://localhost:8000"; // À mettre dans un fichier .env en prod
 
@@ -68,13 +72,12 @@ export const getProtectedData = async (token: string) => {
   }
 };
 
-// Ajout d'un intercepteur pour gérer l'expiration du token
 api.interceptors.response.use(
     (response: AxiosResponse) => response,
     async (error: AxiosError) => {
-      const originalRequest = error.config;
+      const originalRequest = error.config as CustomAxiosRequestConfig;
       // Si l'erreur est 401 et qu'on n'a pas encore tenté de rafraîchir
-      if (error.response?.status === 401 && !originalRequest._retry) {
+      if (originalRequest && error.response?.status === 401 && !originalRequest._retry) {
         // Si la requête échouée est déjà le refresh, on ne réessaie pas
         if (originalRequest.url?.includes("/api/refresh")) {
           return Promise.reject(error);
@@ -82,10 +85,7 @@ api.interceptors.response.use(
         originalRequest._retry = true; // On marque la requête comme déjà réessayée
         try {
           const newToken = await refreshToken();
-          originalRequest.headers = {
-            ...originalRequest.headers,
-            Authorization: `Bearer ${newToken}`,
-          };
+          originalRequest.headers.set('Authorization', `Bearer ${newToken}`);
           return api.request(originalRequest);
         } catch (refreshError) {
           console.error("Session expirée. Veuillez vous reconnecter.");

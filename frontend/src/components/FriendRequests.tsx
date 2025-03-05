@@ -11,7 +11,7 @@ interface FriendRequest {
 
 interface Friend {
     id: string;
-    // Ajoute ici les autres champs que tu utilises, par exemple 'username', etc.
+    username: string; // Ajoute ici les autres champs que tu utilises, par exemple 'username', etc.
 }
 
 const FriendRequests = () => {
@@ -38,7 +38,7 @@ const FriendRequests = () => {
                 headers: { Authorization: `Bearer ${accessToken}` },
             });
             setRequests(response.data);
-        } catch (error: AxiosError) {
+        } catch (error: any) {
             alert("Erreur lors de la récupération des demandes d'amis");
             console.error(error);
         }
@@ -56,7 +56,7 @@ const FriendRequests = () => {
                 headers: { Authorization: `Bearer ${accessToken}` },
             });
             setFriends(response.data);
-        } catch (error: AxiosError) {
+        } catch (error: any) {
             alert("Erreur lors de la récupération des amis");
             console.error(error);
         }
@@ -89,7 +89,7 @@ const FriendRequests = () => {
             // Rafraîchir les demandes et amis après la réponse
             await fetchRequests();
             await fetchFriends();
-        } catch (error: AxiosError) {
+        } catch (error: any) {
             alert("Erreur lors de la réponse à la demande d'amis");
             console.error(error);
         }
