@@ -35,6 +35,15 @@ export default function HomePage() {
 
                 {/* Contenu principal */}
                 <main className="flex flex-col flex-grow p-6 space-y-4">
+                    <div className="flex items-center">
+                        <button
+                            onClick={authContext?.logout}
+                            className="bg-red-600 text-white px-4 py-2 rounded-lg shadow-md hover:bg-red-700 ml-auto"
+                        >
+                            Logout
+                        </button>
+                    </div>
+
                     <div className="flex flex-col flex-grow overflow-y-auto bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
                         <h1 className="text-3xl font-bold text-center">Bienvenue 👋</h1>
                         <p className="text-gray-600 dark:text-gray-300 mt-2 text-center">

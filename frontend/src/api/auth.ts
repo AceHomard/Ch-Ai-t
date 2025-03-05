@@ -33,6 +33,16 @@ export const login = async (username: string, password: string) => {
   }
 };
 
+
+export const logoutRequest = async (): Promise<void> => {
+    try {
+      await api.post("/api/logout");
+    } catch (error) {
+      console.error("Erreur lors du logout :", error);
+      throw error;
+    }
+  };
+  
 // Fonction pour rafraîchir le token
 export const refreshToken = async (): Promise<string> => {
   try {
@@ -60,20 +70,33 @@ export const getProtectedData = async (token: string) => {
 
 // Ajout d'un intercepteur pour gérer l'expiration du token
 api.interceptors.response.use(
-  (response: AxiosResponse) => response,
-  async (error: AxiosError) => {
-    if (error.response?.status === 401) {
-      try {
-        const newToken = await refreshToken();
-        error.config.headers = { ...error.config.headers, Authorization: `Bearer ${newToken}` };
-        return api.request(error.config);
-      } catch {
-        console.error("Session expirée. Veuillez vous reconnecter.");
+    (response: AxiosResponse) => response,
+    async (error: AxiosError) => {
+      const originalRequest = error.config;
+      // Si l'erreur est 401 et qu'on n'a pas encore tenté de rafraîchir
+      if (error.response?.status === 401 && !originalRequest._retry) {
+        // Si la requête échouée est déjà le refresh, on ne réessaie pas
+        if (originalRequest.url?.includes("/api/refresh")) {
+          return Promise.reject(error);
+        }
+        originalRequest._retry = true; // On marque la requête comme déjà réessayée
+        try {
+          const newToken = await refreshToken();
+          originalRequest.headers = {
+            ...originalRequest.headers,
+            Authorization: `Bearer ${newToken}`,
+          };
+          return api.request(originalRequest);
+        } catch (refreshError) {
+          console.error("Session expirée. Veuillez vous reconnecter.");
+          // On peut ici éventuellement rediriger l'utilisateur vers /login
+          return Promise.reject(refreshError);
+        }
       }
+      return Promise.reject(error);
     }
-    return Promise.reject(error);
-  }
-);
+  );
+  
 
 api.interceptors.request.use((config) => {
     const token = localStorage.getItem("access_token"); // Récupère toujours la dernière version

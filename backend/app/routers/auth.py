@@ -70,6 +70,18 @@ def refresh_token(request: Request, response: Response):
         raise HTTPException(status_code=401, detail="Invalid refresh token")
 
 
+@router.post('/api/logout')
+def logout(response: Response):
+    response.set_cookie(
+        key="refresh_token",
+        value="",
+        expires="Thu, 01 Jan 1970 00:00:00 UTC",
+        httponly=True,
+        samesite="Strict"
+    )
+    return {"message": "Déconnexion réussie"}
+
+
 @router.get("/api/me")
 async def get_current_user(token: str = Depends(oauth2_scheme)):
     username = verify_token(token)  # Vérifie le token et récupère l'username
