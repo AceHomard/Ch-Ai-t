@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel
 
 
 class User(BaseModel):
@@ -7,6 +7,5 @@ class User(BaseModel):
 
 
 class UserSignup(BaseModel):
-    username: str = Field(..., min_length=3, max_length=15)
-    email: EmailStr
-    password: str = Field(..., min_length=8)
+    username: str
+    password: str

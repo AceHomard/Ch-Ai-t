@@ -8,7 +8,8 @@ from jose import JWTError, jwt
 from typing import Optional
 from fastapi import HTTPException, Depends, status
 from app.core.config import settings
-from fastapi import WebSocket
+
+
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/login")
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 ALGORITHM = "HS256"
@@ -17,17 +18,34 @@ REFRESH_TOKEN_EXPIRE_DAYS = 7
 
 
 def hash_password(password: str) -> str:
-    """Hashes the password using bcrypt"""
+    """Hash a plain text password using bcrypt.
+    Args:
+        password: Plain text password to hash
+    Returns:
+        str: BCrypt hashed password
+    """
     return pwd_context.hash(password)
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    """Verifies a password using bcrypt"""
+    """Verify a plain password against a bcrypt hash.
+    Args:
+        plain_password: User-supplied password to verify
+        hashed_password: Stored bcrypt hash to compare against
+    Returns:
+        bool: True if passwords match, False otherwise
+    """
     return pwd_context.verify(plain_password, hashed_password)
 
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
-    """Creates an access token with an optional expiration delta"""
+    """Create a JWT access token with optional custom expiration.
+    Args:
+        data: Payload data to include in token
+        expires_delta: Optional custom expiration time delta
+    Returns:
+        str: Encoded JWT access token
+    """
     to_encode = data.copy()
     expire = datetime.now() + (expires_delta or timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES))
     to_encode.update({"exp": expire})
@@ -35,13 +53,26 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
 
 
 def create_refresh_token(data: dict):
-    """Creates a refresh token with a fixed expiration time"""
+    """Create a JWT refresh token with fixed expiration.
+    Args:
+        data: Payload data to include in token
+    Returns:
+        str: Encoded JWT refresh token
+    """
     expire = datetime.now() + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
     data.update({"exp": expire})
     return jwt.encode(data, settings.SECRET_KEY_JWT, algorithm=ALGORITHM)
 
 
 def verify_token(token: str):
+    """Validate and decode a JWT token.
+    Args:
+        token: JWT token to validate
+    Returns:
+        Optional[str]: Extracted subject (user ID) if valid 
+    Raises:
+        HTTPException: 401 error if token is invalid/expired
+    """
     try:
         payload = jwt.decode(token, settings.SECRET_KEY_JWT, algorithms=[ALGORITHM])
         return payload.get("sub")
@@ -50,6 +81,14 @@ def verify_token(token: str):
 
 
 async def get_current_user(token: str = Depends(oauth2_scheme)):
+    """FastAPI dependency to get authenticated user from JWT.
+    Args:
+        token: JWT access token from request
+    Returns:
+        User: Authenticated user object
+    Raises:
+        HTTPException: 401 error for invalid/missing credentials
+    """
     try:
         payload = jwt.decode(token, settings.SECRET_KEY_JWT, algorithms=[ALGORITHM])
         user_id: str = payload.get("sub")

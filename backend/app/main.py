@@ -5,16 +5,16 @@ from app.ws_routes import router as websocket_router
 
 app = FastAPI()
 
-# Autoriser les requêtes depuis le frontend
+# Authorize requests from the frontend
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],  # En prod, remplace par ton domaine
+    allow_origins=["http://localhost:3000"],  # Change this to your frontend URL
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Ensuite, inclure tes routes
+# Include all routers
 app.include_router(websocket_router)
 app.include_router(auth.router)
 app.include_router(rooms.router)
