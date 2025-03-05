@@ -2,16 +2,12 @@ from fastapi import APIRouter, HTTPException, Depends, Response, Request
 from app.core.config import settings
 from app.core.security import ALGORITHM
 import jwt
+from jwt import PyJWTError
 from app.core.security import hash_password, verify_password, create_access_token
 from app.core.security import create_refresh_token, verify_token
 from app.db.supabase import supabase
-from pydantic import BaseModel
 from fastapi.security import OAuth2PasswordBearer
-
-# Définition du modèle Pydantic
-class UserSignup(BaseModel):
-    username: str
-    password: str
+from app.models.user import UserSignup
 
 
 router = APIRouter()
@@ -21,6 +17,15 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/login")
 
 @router.post('/api/signup')
 def signup(user: UserSignup):
+    """
+    Register a new user in the system.
+    Args:
+        user: An instance of `UserSignup` containing `username` and `password`.
+    Returns:
+        dict: A success message confirming user creation.
+    Raises:
+        HTTPException: If the username already exists.
+    """
     hashed_password = hash_password(user.password)
     existing_user = supabase.table('user').select('id').eq('username', user.username).execute()
     if existing_user.data:
@@ -37,6 +42,16 @@ def signup(user: UserSignup):
 
 @router.post('/api/login')
 def login(user: UserSignup, response: Response):
+    """
+    Authenticate a user and issue access/refresh tokens.
+    Args:
+        user: An instance of `UserSignup` containing `username` and `password`.
+        response (Response): The response object to set cookies.
+    Returns:
+        dict: Access token and token type.
+    Raises:
+        HTTPException: If the credentials are invalid.
+    """
     result = supabase.table('user').select('*').eq('username', user.username).execute()
     user_data = result.data
 
@@ -51,30 +66,51 @@ def login(user: UserSignup, response: Response):
     response.set_cookie(key="refresh_token", value=refresh_token, httponly=True, samesite="Strict")
     return {"access_token": access_token, "token_type": "bearer"}
 
+
 @router.post("/api/refresh")
 def refresh_token(request: Request, response: Response):
+    """
+    Generate a new access token using the refresh token stored in cookies.
+    Args:
+        request (Request): The request object to extract cookies.
+        response (Response): The response object.
+    Returns:
+        dict: A new access token.
+    Raises:
+        HTTPException: If the refresh token is missing or invalid.
+    """
     refresh_token = request.cookies.get("refresh_token")
 
     if not refresh_token:
-        raise HTTPException(status_code=401, detail="No refresh token provided")
+        raise HTTPException(status_code=401,
+                            detail="No refresh token provided")
 
     try:
         payload = jwt.decode(refresh_token, settings.SECRET_KEY_JWT, algorithms=[ALGORITHM])
         username = payload.get("sub")
         if not username:
-            raise HTTPException(status_code=401, detail="Invalid refresh token")
+            raise HTTPException(status_code=401,
+                                detail="Invalid refresh token")
 
         new_access_token = create_access_token({"sub": username})
         return {"access_token": new_access_token, "token_type": "bearer"}
-    except JWTError:
+    except PyJWTError:
         raise HTTPException(status_code=401, detail="Invalid refresh token")
 
 
 @router.get("/api/me")
 async def get_current_user(token: str = Depends(oauth2_scheme)):
-    username = verify_token(token)  # Vérifie le token et récupère l'username
+    """
+    Retrieve the currently authenticated user.
+    Args:
+        token (str): The access token provided via OAuth2.
+    Returns:
+        dict: The authenticated user's username and token.
+    Raises:
+        HTTPException: If the token is invalid.
+    """
+    username = verify_token(token)
     if username is None:
         raise HTTPException(status_code=401, detail="Invalid token")
-    
-    # Tu peux ajouter d'autres informations ici comme l'email ou d'autres attributs
+
     return {"username": username, "user_id": token}
