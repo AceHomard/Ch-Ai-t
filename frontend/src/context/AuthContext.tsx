@@ -2,6 +2,7 @@
 
 import { createContext, useState, useEffect, ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { logoutRequest } from "@/api/auth";
 
 interface AuthContextType {
   isAuthenticated: boolean;
@@ -39,7 +40,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     router.push("/");
   };
 
-  const logout = () => {
+  const logout = async () => {
+    try {
+      await logoutRequest();
+    } catch (error) {
+      console.error("Erreur lors de la déconnexion", error);
+    }
     localStorage.removeItem("access_token");
     setAccessToken(null);
     setIsAuthenticated(false);
