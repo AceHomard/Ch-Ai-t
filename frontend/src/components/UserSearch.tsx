@@ -17,7 +17,7 @@ const UserSearch = () => {
     }, []);
 
     const handleSearch = async () => {
-        const response = await api.get(`http://localhost:8000/friends/search?query=${query}`);
+        const response = await api.get(`https://chait-production.up.railway.app/friends/search?query=${query}`);
         setResults(response.data);
     };
 
@@ -30,7 +30,7 @@ const UserSearch = () => {
         try {
             // Ensure friendId is correctly formatted, e.g., as a UUID string
             await api.post(
-                "http://localhost:8000/friends/request",
+                "https://chait-production.up.railway.app/friends/request",
                 { friend_id: friendId },
                 {
                     headers: {
