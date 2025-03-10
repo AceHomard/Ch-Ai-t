@@ -1,6 +1,6 @@
 # 🚀 Chat App – Chat en Temps Réel
 
-## 🌐 [Accédez à l'application ici](https://ch-a-it.vercel.app/)
+## 🌐 https://ch-a-it.vercel.app/
 
 ## 📌 Introduction
 
