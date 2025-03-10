@@ -1,6 +1,6 @@
 export const connectWebSocket = (roomId: string, onMessage: (msg: string) => void) => {
-    const socket = new WebSocket(`ws://localhost:8000/ws/${roomId}`);
-  
+    const socket = new WebSocket(`wss://chait-production.up.railway.app/ws/${roomId}`);
+
     socket.onopen = () => {};
     socket.onmessage = (event) => onMessage(event.data);
     socket.onclose = () => {};

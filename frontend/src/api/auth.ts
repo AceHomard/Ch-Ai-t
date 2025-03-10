@@ -4,7 +4,7 @@ interface CustomAxiosRequestConfig extends InternalAxiosRequestConfig {
   _retry?: boolean;
 }
 
-const API_BASE_URL = "http://localhost:8000"; // À mettre dans un fichier .env en prod
+const API_BASE_URL = "https://chait-production.up.railway.app/"; // À mettre dans un fichier .env en prod
 
 // Création d'une instance Axios avec configuration par défaut
 const api = axios.create({

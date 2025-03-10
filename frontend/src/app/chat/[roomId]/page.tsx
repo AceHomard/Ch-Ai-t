@@ -42,7 +42,7 @@ export default function ChatRoom() {
     // Récupérer username via /api/me avec le token du contexte
     useEffect(() => {
         if (authContext?.accessToken) {
-            api.get("http://localhost:8000/api/me", {
+            api.get("https://chait-production.up.railway.app/api/me", {
                 headers: { Authorization: `Bearer ${authContext.accessToken}` }
             })
                 .then((res) => {
@@ -56,11 +56,11 @@ export default function ChatRoom() {
     // Récupérer room et messages
     useEffect(() => {
         if (roomId && authContext?.accessToken) {
-            api.get(`http://localhost:8000/rooms/${roomId}/check-access`, {
+            api.get(`https://chait-production.up.railway.app/rooms/${roomId}/check-access`, {
                 headers: { Authorization: `Bearer ${authContext.accessToken}` }
             })
                 .then(() => {
-                    api.get<RoomResponse>(`http://localhost:8000/rooms/${roomId}`)
+                    api.get<RoomResponse>(`https://chait-production.up.railway.app/rooms/${roomId}`)
                         .then(res => {
                             setRoomName(res.data.name);
                             setAllowedUsers(res.data.allowed_users); // Stocke la liste des utilisateurs autorisés
@@ -71,7 +71,7 @@ export default function ChatRoom() {
                             setIsLoading(false);
                         });
 
-                    api.get<MessageResponse[]>(`http://localhost:8000/rooms/${roomId}/messages`, { params: { limit: 10 } })
+                    api.get<MessageResponse[]>(`https://chait-production.up.railway.app/rooms/${roomId}/messages`, { params: { limit: 10 } })
                         .then(res => {
                             const reversedMessages = res.data.reverse();
                             setMessages(reversedMessages.map(msg => ({
@@ -106,7 +106,7 @@ export default function ChatRoom() {
                     }
                 }
 
-                const ws = new WebSocket(`ws://localhost:8000/ws/${roomId}?token=${encodeURIComponent(token!)}`);
+                const ws = new WebSocket(`wss://chait-production.up.railway.app/ws/${roomId}?token=${encodeURIComponent(token!)}`);
 
                 ws.onopen = () => console.log("Connexion WebSocket ouverte", username);
                 ws.onclose = (event) => { if (event.code === 1008) router.push("/"); };

@@ -29,7 +29,7 @@ const Rooms = () => {
     useEffect(() => {
         if (accessToken) {
             api
-                .get<Room[]>("http://localhost:8000/rooms", {
+                .get<Room[]>("https://chait-production.up.railway.app/rooms", {
                     headers: {
                         Authorization: `Bearer ${accessToken}`,
                     },
@@ -48,7 +48,7 @@ const Rooms = () => {
     const createRoom = async () => {
         if (!newRoom.trim() || !accessToken) return;
         try {
-            const userResponse: AxiosResponse<{ username: string }> = await api.get("http://localhost:8000/api/me", {
+            const userResponse: AxiosResponse<{ username: string }> = await api.get("https://chait-production.up.railway.app/api/me", {
                 headers: { Authorization: `Bearer ${accessToken}` },
             });
             const username = userResponse.data.username;
@@ -57,7 +57,7 @@ const Rooms = () => {
                 name: newRoom,
                 created_by: username, // Ce champ sera écrasé par le backend via get_current_user
             };
-            const response: AxiosResponse<{ id: string }> = await api.post("http://localhost:8000/rooms", roomData, {
+            const response: AxiosResponse<{ id: string }> = await api.post("https://chait-production.up.railway.app/rooms", roomData, {
                 headers: { Authorization: `Bearer ${accessToken}` },
             });
             const roomId = response.data.id;
