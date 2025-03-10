@@ -1,5 +1,7 @@
 # 🚀 Chat App – Chat en Temps Réel
 
+## 🌐 [Accédez à l'application ici](https://ch-a-it.vercel.app/)
+
 ## 📌 Introduction
 
 Ce projet est une application de chat en temps réel inspirée de services comme IRC et Discord. Les utilisateurs peuvent discuter entre eux et poser des questions à l'API publique de Mistral.
