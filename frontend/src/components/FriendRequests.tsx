@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import api from "@/api/auth"; // Ton instance Axios avec intercepteur
-import { AxiosResponse, AxiosError } from "axios";
+import { AxiosResponse } from "axios";
 
 interface FriendRequest {
     id: string;
@@ -11,23 +11,23 @@ interface FriendRequest {
 
 interface Friend {
     id: string;
-    username: string; // Ajoute ici les autres champs que tu utilises, par exemple 'username', etc.
+    username: string;
 }
 
 const FriendRequests = () => {
-    // Stocke le token dans l'état
-    const [accessToken, setAccessToken] = useState<string | null>(() => localStorage.getItem("access_token"));
-    const [requests, setRequests] = useState<FriendRequest[]>([]);
+    const [accessToken, setAccessToken] = useState<string | null>(() =>
+        typeof window !== "undefined" ? localStorage.getItem("access_token") : null
+    ); const [requests, setRequests] = useState<FriendRequest[]>([]);
     const [friends, setFriends] = useState<Friend[]>([]);
 
-    // Mettre à jour le token au montage
     useEffect(() => {
-        const token = localStorage.getItem("access_token");
-        setAccessToken(token);
+        if (typeof window !== "undefined") {
+            setAccessToken(localStorage.getItem("access_token"));
+        }
     }, []);
 
     // Fonction pour récupérer les demandes d'amis
-    const fetchRequests = async () => {
+    const fetchRequests = useCallback(async () => {
         if (!accessToken) {
             alert("Vous devez être connecté pour voir les demandes d'amis");
             return;
@@ -38,14 +38,14 @@ const FriendRequests = () => {
                 headers: { Authorization: `Bearer ${accessToken}` },
             });
             setRequests(response.data);
-        } catch (error: any) {
+        } catch (error: unknown) {
             alert("Erreur lors de la récupération des demandes d'amis");
             console.error(error);
         }
-    };
+    }, [accessToken]); // 'accessToken' est une dépendance
 
     // Fonction pour récupérer les amis acceptés
-    const fetchFriends = async () => {
+    const fetchFriends = useCallback(async () => {
         if (!accessToken) {
             alert("Vous devez être connecté pour voir vos amis");
             return;
@@ -56,11 +56,11 @@ const FriendRequests = () => {
                 headers: { Authorization: `Bearer ${accessToken}` },
             });
             setFriends(response.data);
-        } catch (error: any) {
+        } catch (error: unknown) {
             alert("Erreur lors de la récupération des amis");
             console.error(error);
         }
-    };
+    }, [accessToken]); // 'accessToken' est une dépendance
 
     // Fetch des demandes et amis lorsque le token est disponible
     useEffect(() => {
@@ -68,7 +68,7 @@ const FriendRequests = () => {
             fetchRequests();
             fetchFriends();
         }
-    }, [accessToken]);
+    }, [accessToken, fetchRequests, fetchFriends]); // Dépendances mises à jour
 
     // Fonction pour répondre à une demande d'ami (accepter ou rejeter)
     const respondToRequest = async (friendshipId: string, status: string) => {
@@ -89,7 +89,7 @@ const FriendRequests = () => {
             // Rafraîchir les demandes et amis après la réponse
             await fetchRequests();
             await fetchFriends();
-        } catch (error: any) {
+        } catch (error: unknown) {
             alert("Erreur lors de la réponse à la demande d'amis");
             console.error(error);
         }
@@ -97,7 +97,7 @@ const FriendRequests = () => {
 
     return (
         <div className="p-4">
-            <h1 className="text-xl font-bold">Demandes d'amis</h1>
+            <h1 className="text-xl font-bold">Demandes d&apos;amis</h1>
             <ul>
                 {requests.map((req) => (
                     <li key={req.id} className="flex items-center space-x-2">

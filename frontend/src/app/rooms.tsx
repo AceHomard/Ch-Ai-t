@@ -1,5 +1,6 @@
 "use client";
 
+import axios from "axios";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import api from "@/api/auth"; // Instance Axios avec intercepteur
@@ -15,13 +16,15 @@ const Rooms = () => {
     const [newRoom, setNewRoom] = useState("");
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(true);
-    const [accessToken, setAccessToken] = useState<string | null>(() => localStorage.getItem("access_token"));
+    const [accessToken, setAccessToken] = useState<string | null>(() =>
+        typeof window !== "undefined" ? localStorage.getItem("access_token") : null
+    );
 
-    // On s'assure de mettre à jour le token depuis le localStorage au montage
     useEffect(() => {
-        const token = localStorage.getItem("access_token");
-        setAccessToken(token);
-    }, []);
+        if (typeof window !== "undefined") {
+          setAccessToken(localStorage.getItem("access_token"));
+        }
+      }, []);
 
     useEffect(() => {
         if (accessToken) {
@@ -62,8 +65,12 @@ const Rooms = () => {
             router.push(`/chat/${roomId}`);
             setRooms([...rooms, { id: roomId, name: newRoom }]);
             setNewRoom("");
-        } catch (error: any) {
-            console.error("Erreur lors de la création de la room:", error);
+        } catch (error: unknown) {
+            if (axios.isAxiosError(error)) {
+                console.error("Erreur lors de la création de la room:", error.response?.data);
+            } else {
+                console.error("Erreur inconnue lors de la création de la room:", error);
+            }
         }
     };
 

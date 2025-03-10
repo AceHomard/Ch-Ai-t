@@ -4,7 +4,7 @@ import { useContext, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { AuthContext } from "@/context/AuthContext";
 import ProtectedLayout from "@/components/ProtectedLayout";
-import Rooms from "@/app/rooms/page"; // Assurez-vous que Rooms est bien un composant réutilisable
+import Rooms from "@/app/rooms/page";
 import FriendsPage from "@/app/friends/page";
 
 export default function HomePage() {

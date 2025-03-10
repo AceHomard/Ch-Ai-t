@@ -1,7 +1,7 @@
 // src/app/rooms/page.tsx
 "use client";
 
-import Rooms from "../rooms"; // Assure-toi que le chemin est correct
+import Rooms from "../rooms";
 
 export default function RoomsPage() {
   return <Rooms />;

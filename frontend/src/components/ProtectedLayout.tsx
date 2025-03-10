@@ -2,8 +2,6 @@
 
 import { useContext } from "react";
 import { AuthContext } from "@/context/AuthContext";
-import Rooms from "@/app/rooms"; // Ajuste le chemin si nécessaire
-import FriendsPage from "@/app/friends/page"; // Ajuste le chemin si nécessaire
 
 export default function ProtectedLayout({ children }: { children: React.ReactNode }) {
   const authContext = useContext(AuthContext);

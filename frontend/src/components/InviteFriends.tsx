@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import api from "@/api/auth";
-import { AxiosResponse, AxiosError } from "axios";
+import { AxiosResponse} from "axios";
 
 interface Friend {
   id: string;
@@ -22,7 +22,6 @@ const InviteFriends = ({ roomId, allowedUsers, updateAllowedUsers }: InviteFrien
   );
 
   useEffect(() => {
-    // Mettre à jour le token au montage
     if (typeof window !== "undefined") {
       setAccessToken(localStorage.getItem("access_token"));
     }
@@ -36,7 +35,7 @@ const InviteFriends = ({ roomId, allowedUsers, updateAllowedUsers }: InviteFrien
           headers: { Authorization: `Bearer ${accessToken}` },
         });
         setFriends(response.data);
-      } catch (error: any) {
+      } catch (error: unknown) {
         console.error("Erreur lors de la récupération des amis", error);
       }
     };
@@ -58,7 +57,7 @@ const InviteFriends = ({ roomId, allowedUsers, updateAllowedUsers }: InviteFrien
       const updatedAllowed: string[] = response.data.allowed_users;
       updateAllowedUsers(updatedAllowed);
       alert("Invitation envoyée avec succès !");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Erreur lors de l'invitation", error);
       alert("Erreur lors de l'invitation");
     }

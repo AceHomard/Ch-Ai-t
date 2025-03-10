@@ -34,7 +34,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ mode }) => {
                 setError(""); // Efface le message d'erreur (si présent)
                 router.push("/login"); // Redirige vers la page de login après un signup réussi
             }
-        } catch (error) {
+        } catch {
             setError("Échec de l'authentification. Vérifiez vos informations.");
         }
     };
