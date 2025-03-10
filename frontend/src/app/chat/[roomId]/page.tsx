@@ -86,45 +86,45 @@ export default function ChatRoom() {
                     router.push("/");
                 });
         }
-    }, [roomId, authContext?.accessToken]);
+    }, [roomId, authContext?.accessToken, router]);  // Ajout de 'router' dans les dépendances
 
     // Setup WebSocket dès que roomId, username et token sont définis
     useEffect(() => {
         const setupWebSocket = async () => {
             if (!roomId || !username) return;
+            if (typeof window !== "undefined") {
+                let token = localStorage.getItem("access_token");
 
-            // Utilisez directement le token du localStorage
-            let token = localStorage.getItem("access_token");
-
-            // Rafraîchir si nécessaire
-            if (!token) {
-                try {
-                    token = await refreshToken();
-                    authContext?.setAccessToken(token);
-                } catch (error) {
-                    router.push("/login");
-                    return;
+                // Rafraîchir si nécessaire
+                if (!token) {
+                    try {
+                        token = await refreshToken();
+                        authContext?.setAccessToken(token);
+                    } catch {
+                        router.push("/login");
+                        return;
+                    }
                 }
+
+                const ws = new WebSocket(`ws://localhost:8000/ws/${roomId}?token=${encodeURIComponent(token!)}`);
+
+                ws.onopen = () => console.log("Connexion WebSocket ouverte", username);
+                ws.onclose = (event) => { if (event.code === 1008) router.push("/"); };
+                ws.onerror = (error) => { console.error("Erreur WebSocket", error); router.push("/"); };
+                ws.onmessage = (event) => {
+                    const receivedMessage: MessageResponse = JSON.parse(event.data);
+                    if (receivedMessage.username !== username) {
+                        setMessages(prev => [...prev, { user: receivedMessage.username, text: receivedMessage.text }]);
+                    }
+                };
+
+                setSocket(ws);
+                return () => ws.close();
             }
-
-            const ws = new WebSocket(`ws://localhost:8000/ws/${roomId}?token=${encodeURIComponent(token!)}`);
-
-            ws.onopen = () => console.log("Connexion WebSocket ouverte", username);
-            ws.onclose = (event) => { if (event.code === 1008) router.push("/"); };
-            ws.onerror = (error) => { console.error("Erreur WebSocket", error); router.push("/"); };
-            ws.onmessage = (event) => {
-                const receivedMessage: MessageResponse = JSON.parse(event.data);
-                if (receivedMessage.username !== username) {
-                    setMessages(prev => [...prev, { user: receivedMessage.username, text: receivedMessage.text }]);
-                }
-            };
-
-            setSocket(ws);
-            return () => ws.close();
         };
 
         setupWebSocket();
-    }, [roomId, username, authContext?.accessToken]);
+    }, [roomId, username, authContext, router]);
 
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });

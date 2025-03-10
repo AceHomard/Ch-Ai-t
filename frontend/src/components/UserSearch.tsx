@@ -1,10 +1,20 @@
+"use client";
+
 import axios from "axios";
-import { useState } from "react";
-import api from "@/api/auth"; // Assure-toi que le chemin est correct
+import { useEffect, useState } from "react";
+import api from "@/api/auth";
 
 const UserSearch = () => {
     const [query, setQuery] = useState("");
     const [results, setResults] = useState<{ id: string; username: string }[]>([]);
+    const [accessToken, setAccessToken] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (typeof window !== "undefined") {
+            const token = localStorage.getItem("access_token");
+            setAccessToken(token);
+        }
+    }, []);
 
     const handleSearch = async () => {
         const response = await api.get(`http://localhost:8000/friends/search?query=${query}`);
@@ -12,21 +22,19 @@ const UserSearch = () => {
     };
 
     const sendFriendRequest = async (friendId: string) => {
-        const token = localStorage.getItem("access_token");
-
-        if (!token) {
+        if (!accessToken) {
             alert("Vous devez être connecté pour envoyer une demande d'amis");
             return;
         }
 
         try {
             // Ensure friendId is correctly formatted, e.g., as a UUID string
-            const response = await api.post(
+            await api.post(
                 "http://localhost:8000/friends/request",
                 { friend_id: friendId },
                 {
                     headers: {
-                        Authorization: `Bearer ${token}`,
+                        Authorization: `Bearer ${accessToken}`,
                     },
                 }
             );

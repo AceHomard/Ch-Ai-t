@@ -2,7 +2,7 @@ services:
   frontend:
     build:
         context: ./frontend
-        target: dev
+        target: production
     ports:
       - "3000:3000"
     volumes:
