@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import api from "@/api/auth"; // Ton instance Axios avec intercepteur
+import api from "@/api/auth";
 import { AxiosResponse } from "axios";
 
 interface FriendRequest {
     id: string;
-    username: string; // Now includes the sender’s username
+    username: string;
 }
 
 interface Friend {
@@ -26,7 +26,6 @@ const FriendRequests = () => {
         }
     }, []);
 
-    // Fonction pour récupérer les demandes d'amis
     const fetchRequests = useCallback(async () => {
         if (!accessToken) {
             alert("Vous devez être connecté pour voir les demandes d'amis");
@@ -42,9 +41,8 @@ const FriendRequests = () => {
             alert("Erreur lors de la récupération des demandes d'amis");
             console.error(error);
         }
-    }, [accessToken]); // 'accessToken' est une dépendance
+    }, [accessToken]);
 
-    // Fonction pour récupérer les amis acceptés
     const fetchFriends = useCallback(async () => {
         if (!accessToken) {
             alert("Vous devez être connecté pour voir vos amis");
@@ -60,17 +58,15 @@ const FriendRequests = () => {
             alert("Erreur lors de la récupération des amis");
             console.error(error);
         }
-    }, [accessToken]); // 'accessToken' est une dépendance
+    }, [accessToken]);
 
-    // Fetch des demandes et amis lorsque le token est disponible
     useEffect(() => {
         if (accessToken) {
             fetchRequests();
             fetchFriends();
         }
-    }, [accessToken, fetchRequests, fetchFriends]); // Dépendances mises à jour
+    }, [accessToken, fetchRequests, fetchFriends]);
 
-    // Fonction pour répondre à une demande d'ami (accepter ou rejeter)
     const respondToRequest = async (friendshipId: string, status: string) => {
         if (!accessToken) {
             alert("Vous devez être connecté pour répondre aux demandes d'amis");
@@ -86,7 +82,6 @@ const FriendRequests = () => {
                 }
             );
             alert(`Demande ${status}`);
-            // Rafraîchir les demandes et amis après la réponse
             await fetchRequests();
             await fetchFriends();
         } catch (error: unknown) {
@@ -97,17 +92,17 @@ const FriendRequests = () => {
 
     return (
         <div className="p-4">
-            <h1 className="text-xl font-bold">Demandes d&apos;amis</h1>
+            <h1 className="text-xl font-bold">Friend requests</h1>
             <ul>
                 {requests.map((req) => (
                     <li key={req.id} className="flex items-center space-x-2">
                         <span className="truncate max-w-xs">{req.username}</span>
-                        <button onClick={() => respondToRequest(req.id, "accepted")}>Accepter</button>
-                        <button onClick={() => respondToRequest(req.id, "rejected")}>Refuser</button>
+                        <button onClick={() => respondToRequest(req.id, "accepted")}>Accept</button>
+                        <button onClick={() => respondToRequest(req.id, "rejected")}>Reject</button>
                     </li>
                 ))}
             </ul>
-            <h1 className="text-xl font-bold mt-4">Amis</h1>
+            <h1 className="text-xl font-bold mt-4">Friends</h1>
             <ul>
                 {friends.map((friend) => (
                     <li key={friend.id} className="truncate max-w-xs">

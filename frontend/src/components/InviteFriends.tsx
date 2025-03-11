@@ -53,7 +53,6 @@ const InviteFriends = ({ roomId, allowedUsers, updateAllowedUsers }: InviteFrien
         { friend_id: friendId },
         { headers: { Authorization: `Bearer ${accessToken}` } }
       );
-      // On suppose que l'endpoint renvoie la room mise à jour avec allowed_users mis à jour
       const updatedAllowed: string[] = response.data.allowed_users;
       updateAllowedUsers(updatedAllowed);
       alert("Invitation envoyée avec succès !");
@@ -65,7 +64,7 @@ const InviteFriends = ({ roomId, allowedUsers, updateAllowedUsers }: InviteFrien
 
   return (
     <div className="p-4">
-      <h2 className="text-lg font-bold">Inviter des amis</h2>
+      <h2 className="text-lg font-bold">Invite friends</h2>
       <ul>
         {friends.map((friend) => (
           <li key={friend.id} className="flex items-center justify-between">
@@ -75,7 +74,7 @@ const InviteFriends = ({ roomId, allowedUsers, updateAllowedUsers }: InviteFrien
                 className="bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600"
                 onClick={() => inviteFriend(friend.id)}
               >
-                Inviter
+                Invite
               </button>
             )}
           </li>

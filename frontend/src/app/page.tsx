@@ -13,16 +13,16 @@ export default function HomePage() {
 
     useEffect(() => {
         if (!authContext?.isAuthLoading && !authContext?.isAuthenticated) {
-            router.push("/login"); // Redirige vers la page de login si non connecté
+            router.push("/login");
         }
     }, [authContext?.isAuthLoading, authContext?.isAuthenticated, router]);
 
     if (authContext?.isAuthLoading) {
-        return <p className="text-center mt-10">Chargement en cours...</p>;
+        return <p className="text-center mt-10">Loading...</p>;
     }
 
     if (!authContext?.isAuthenticated) {
-        return <p className="text-center mt-10">Redirection...</p>;
+        return <p className="text-center mt-10">Redirecting...</p>;
     }
 
     return (
@@ -45,9 +45,9 @@ export default function HomePage() {
                     </div>
 
                     <div className="flex flex-col flex-grow overflow-y-auto bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
-                        <h1 className="text-3xl font-bold text-center">Bienvenue 👋</h1>
+                        <h1 className="text-3xl font-bold text-center">Welcome 👋</h1>
                         <p className="text-gray-600 dark:text-gray-300 mt-2 text-center">
-                            Sélectionnez un salon à gauche pour commencer à discuter.
+                            Select or create a room to start chatting.
                         </p>
                     </div>
                 </main>

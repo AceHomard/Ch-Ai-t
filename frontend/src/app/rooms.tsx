@@ -3,7 +3,7 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import api from "@/api/auth"; // Instance Axios avec intercepteur
+import api from "@/api/auth";
 import { AxiosResponse, AxiosError } from "axios";
 
 interface Room {
@@ -22,9 +22,9 @@ const Rooms = () => {
 
     useEffect(() => {
         if (typeof window !== "undefined") {
-          setAccessToken(localStorage.getItem("access_token"));
+            setAccessToken(localStorage.getItem("access_token"));
         }
-      }, []);
+    }, []);
 
     useEffect(() => {
         if (accessToken) {
@@ -35,7 +35,7 @@ const Rooms = () => {
                     },
                 })
                 .then((response: AxiosResponse<Room[]>) => {
-                    setRooms(response.data);  // Met à jour les rooms affichées
+                    setRooms(response.data);
                     setIsLoading(false);
                 })
                 .catch((error: AxiosError) => {
@@ -55,7 +55,7 @@ const Rooms = () => {
 
             const roomData = {
                 name: newRoom,
-                created_by: username, // Ce champ sera écrasé par le backend via get_current_user
+                created_by: username,
             };
             const response: AxiosResponse<{ id: string }> = await api.post("https://chait-production.up.railway.app/rooms", roomData, {
                 headers: { Authorization: `Bearer ${accessToken}` },
@@ -76,10 +76,10 @@ const Rooms = () => {
 
     return (
         <div className="p-4">
-            <h1 className="text-xl font-bold">Salons de discussion</h1>
+            <h1 className="text-xl font-bold">Chat Rooms</h1>
             <div className="mt-4">
                 {isLoading ? (
-                    <div className="text-center">Chargement des salons...</div>
+                    <div className="text-center">Loading rooms...</div>
                 ) : (
                     rooms.map((room: Room, index: number) => (
                         <div
@@ -101,10 +101,10 @@ const Rooms = () => {
                     value={newRoom}
                     onChange={(e) => setNewRoom(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && createRoom()}
-                    placeholder="Nouveau salon"
+                    placeholder="New room"
                 />
                 <button className="ml-2 bg-green-500 text-white p-2" onClick={createRoom}>
-                    Créer
+                    Create
                 </button>
             </div>
 

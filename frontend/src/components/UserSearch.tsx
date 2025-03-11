@@ -28,7 +28,6 @@ const UserSearch = () => {
         }
 
         try {
-            // Ensure friendId is correctly formatted, e.g., as a UUID string
             await api.post(
                 "https://chait-production.up.railway.app/friends/request",
                 { friend_id: friendId },
@@ -40,7 +39,6 @@ const UserSearch = () => {
             );
             alert("Demande d'amis envoyée");
         } catch (error) {
-            // Handle the error more specifically if possible
             if (axios.isAxiosError(error) && error.response && error.response.data) {
                 alert(`Erreur: ${error.response.data.detail || "Demande d'amis déjà envoyée"}`);
             } else {
@@ -58,13 +56,13 @@ const UserSearch = () => {
                 className="p-2 border border-gray-300 rounded bg-gray-200 text-black"
                 onChange={(e) => setQuery(e.target.value)}
             />
-            <button onClick={handleSearch}>Rechercher</button>
+            <button onClick={handleSearch}>Search</button>
             <ul>
                 {results.map((user) => (
                     <li key={user.id} className="flex items-center space-x-2">
                         {/* Ici on fixe une largeur maximale pour que truncate fonctionne */}
                         <span className="truncate max-w-xs">{user.username}</span>
-                        <button onClick={() => sendFriendRequest(user.id)}>Ajouter</button>
+                        <button onClick={() => sendFriendRequest(user.id)}>Add</button>
                     </li>
                 ))}
             </ul>

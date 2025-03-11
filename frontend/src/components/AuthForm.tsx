@@ -4,14 +4,14 @@ import { useState, useContext } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AuthContext } from "@/context/AuthContext";
-import { login, signup } from "@/api/auth"; // Import des fonctions API
+import { login, signup } from "@/api/auth";
 
 interface AuthFormProps {
     mode: "login" | "register";
 }
 
 const AuthForm: React.FC<AuthFormProps> = ({ mode }) => {
-    const [username, setUsername] = useState(""); // Ajout du champ username
+    const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
     const router = useRouter();
@@ -24,15 +24,13 @@ const AuthForm: React.FC<AuthFormProps> = ({ mode }) => {
         try {
             let response;
             if (mode === "login") {
-                // Si l'utilisateur veut se connecter
                 response = await login(username, password);
                 authContext?.login(response.access_token);
-                router.push("/"); // Redirige vers la page d'accueil après un login réussi
+                router.push("/");
             } else {
-                // Si l'utilisateur veut s'inscrire
-                await signup(username, password); // Effectue l'inscription
-                setError(""); // Efface le message d'erreur (si présent)
-                router.push("/login"); // Redirige vers la page de login après un signup réussi
+                await signup(username, password);
+                setError("");
+                router.push("/login");
             }
         } catch {
             setError("Échec de l'authentification. Vérifiez vos informations.");
@@ -47,7 +45,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ mode }) => {
             <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4">
                 <input
                     type="text"
-                    placeholder="Nom d'utilisateur"
+                    placeholder="Username"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     className="w-full p-2 border border-gray-300  bg-gray-200 text-black"
@@ -55,7 +53,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ mode }) => {
                 />
                 <input
                     type="password"
-                    placeholder="Mot de passe"
+                    placeholder="Password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="w-full p-2 border border-gray-300 rounded bg-gray-200 text-black"
@@ -65,14 +63,14 @@ const AuthForm: React.FC<AuthFormProps> = ({ mode }) => {
                     type="submit"
                     className="w-full p-2 font-semibold text-white bg-blue-500 rounded hover:bg-blue-600"
                 >
-                    {mode === "login" ? "Se connecter" : "S'inscrire"}
+                    {mode === "login" ? "Log in" : "Sign up"}
                 </button>
             </form>
             <Link
                 href={mode === "login" ? "/register" : "/login"}
                 className="mt-4 text-blue-500 hover:underline"
             >
-                {mode === "login" ? "Pas de compte ? Inscrivez-vous !" : "Déjà inscrit ? Connectez-vous !"}
+                {mode === "login" ? "Don't have an account? Sign up!" : "Already registered? Log in!"}
             </Link>
         </div>
     );

@@ -15,7 +15,7 @@ interface Message {
 
 interface RoomResponse {
     name: string;
-    allowed_users: string[]; // Liste des IDs autorisés
+    allowed_users: string[];
 }
 
 
@@ -39,7 +39,6 @@ export default function ChatRoom() {
     const [isLoading, setIsLoading] = useState(true);
     const [allowedUsers, setAllowedUsers] = useState<string[]>([]);
 
-    // Récupérer username via /api/me avec le token du contexte
     useEffect(() => {
         if (authContext?.accessToken) {
             api.get("https://chait-production.up.railway.app/api/me", {
@@ -53,7 +52,6 @@ export default function ChatRoom() {
         }
     }, [authContext?.accessToken]);
 
-    // Récupérer room et messages
     useEffect(() => {
         if (roomId && authContext?.accessToken) {
             api.get(`https://chait-production.up.railway.app/rooms/${roomId}/check-access`, {
@@ -63,7 +61,7 @@ export default function ChatRoom() {
                     api.get<RoomResponse>(`https://chait-production.up.railway.app/rooms/${roomId}`)
                         .then(res => {
                             setRoomName(res.data.name);
-                            setAllowedUsers(res.data.allowed_users); // Stocke la liste des utilisateurs autorisés
+                            setAllowedUsers(res.data.allowed_users);
                             setIsLoading(false);
                         })
                         .catch(err => {
@@ -86,16 +84,13 @@ export default function ChatRoom() {
                     router.push("/");
                 });
         }
-    }, [roomId, authContext?.accessToken, router]);  // Ajout de 'router' dans les dépendances
+    }, [roomId, authContext?.accessToken, router]);
 
-    // Setup WebSocket dès que roomId, username et token sont définis
     useEffect(() => {
         const setupWebSocket = async () => {
             if (!roomId || !username) return;
             if (typeof window !== "undefined") {
                 let token = localStorage.getItem("access_token");
-
-                // Rafraîchir si nécessaire
                 if (!token) {
                     try {
                         token = await refreshToken();
@@ -139,7 +134,7 @@ export default function ChatRoom() {
         }
     };
 
-    if (!roomId || isLoading) return <p>Chargement...</p>;
+    if (!roomId || isLoading) return <p>Loading...</p>;
 
 
     return (
