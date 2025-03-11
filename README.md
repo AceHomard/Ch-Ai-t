@@ -2,6 +2,8 @@
 
 ## 🌐 https://ch-a-it.vercel.app/
 
+![Room a 2 + mistral](image.png)
+
 ## 📌 Introduction
 
 Ce projet est une application de chat en temps réel inspirée de services comme IRC et Discord. Les utilisateurs peuvent discuter entre eux et poser des questions à l'API publique de Mistral.
