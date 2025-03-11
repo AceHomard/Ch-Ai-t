@@ -63,7 +63,11 @@ def login(user: UserSignup, response: Response):
     refresh_token = create_refresh_token({"sub": user.username})
 
     # Stocker le refresh token dans un cookie HttpOnly
-    response.set_cookie(key="refresh_token", value=refresh_token, httponly=True, samesite="None")
+    response.set_cookie(key="refresh_token",
+                        value=refresh_token,
+                        httponly=True,
+                        secure=True,
+                        samesite="None")
     return {"access_token": access_token, "token_type": "bearer"}
 
 
@@ -105,6 +109,7 @@ def logout(response: Response):
         value="",
         expires="Thu, 01 Jan 1970 00:00:00 UTC",
         httponly=True,
+        secure=True,
         samesite="None"
     )
     return {"message": "Déconnexion réussie"}
