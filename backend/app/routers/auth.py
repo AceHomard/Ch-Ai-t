@@ -67,7 +67,6 @@ def login(user: UserSignup, response: Response):
                         value=refresh_token,
                         httponly=True,
                         secure=True,
-                        partitioned=True,
                         samesite="None")
     return {"access_token": access_token, "token_type": "bearer"}
 
@@ -111,7 +110,6 @@ def logout(response: Response):
         expires="Thu, 01 Jan 1970 00:00:00 UTC",
         httponly=True,
         secure=True,
-        partitioned=True,
         samesite="None"
     )
     return {"message": "Déconnexion réussie"}
