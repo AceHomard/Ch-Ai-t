@@ -105,7 +105,7 @@ def logout(response: Response):
         value="",
         expires="Thu, 01 Jan 1970 00:00:00 UTC",
         httponly=True,
-        samesite="Strict"
+        samesite="None"
     )
     return {"message": "Déconnexion réussie"}
 
