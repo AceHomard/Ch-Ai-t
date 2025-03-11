@@ -1,4 +1,4 @@
-# 🚀 Chat App – Chat en Temps Réel
+# 🚀 Chat App – Real-Time Chat
 
 ## 🌐 https://ch-a-it.vercel.app/
 
@@ -6,35 +6,35 @@
 
 ## 📌 Introduction
 
-Ce projet est une application de chat en temps réel inspirée de services comme IRC et Discord. Les utilisateurs peuvent discuter entre eux et poser des questions à l'API publique de Mistral.
+This project is a real-time chat application inspired by services like IRC and Discord. Users can chat with each other and ask questions to the public Mistral API.
 
-## 📝 Comment ça marche
+## 📝 How It Works
 
-1. **Crée un utilisateur :**  
-   Commence par créer un utilisateur avec un nom d'utilisateur unique pour te démarquer.
+1. **Create a User:**  
+   Start by creating a user with a unique username to stand out.
 
-2. **Ajoute un ami :**  
-   Une fois connecté, tu peux rechercher d'autres utilisateurs et leur envoyer une demande d'ami pour pouvoir discuter avec eux en privé.
+2. **Add a Friend:**  
+   Once logged in, you can search for other users and send them a friend request to chat privately.
 
-3. **Crée une salle de discussion :**  
-   Crée une salle de chat où toi et tes amis pourrez discuter ensemble. Tu peux inviter tes amis à rejoindre la discussion.
+3. **Create a Chat Room:**  
+   Create a chat room where you and your friends can talk together. You can invite your friends to join the conversation.
 
-4. **Interagis avec Mistral :**  
-   Pour poser des questions à Mistral, il suffit d'utiliser la commande `/mistral` avant ton prompt, comme ceci : `/mistral Capital de la France ?`. Cela permet de soumettre ta question directement à l'API de Mistral.
+4. **Interact with Mistral:**  
+   To ask Mistral a question, simply use the `/mistral` command before your prompt, like this: `/mistral Capital of France?`. This sends your question directly to the Mistral API.
 
-## 🛠️ Technologies Utilisées
+## 🛠️ Technologies Used
 
 ### **Frontend**
-- [Next.js](https://nextjs.org/) avec **TypeScript** et **React**
-- [Tailwind CSS](https://tailwindcss.com/) pour le design
+- [Next.js](https://nextjs.org/) with **TypeScript** and **React**
+- [Tailwind CSS](https://tailwindcss.com/) for styling
 
 ### **Backend**
 - [FastAPI](https://fastapi.tiangolo.com/) (Python)
-- [Supabase](https://supabase.com/) pour la base de données
-- **WebSockets** pour la communication en temps réel
+- [Supabase](https://supabase.com/) for the database
+- **WebSockets** for real-time communication
 
-## 🚀 Fonctionnalités
-- 💬 Chat en temps réel avec WebSockets
-- 🔐 Authentification JWT (FastAPI & Next.js)
-- 📦 Stockage des messages dans Supabase
-- 🌐 Interface responsive et moderne avec Tailwind
+## 🚀 Features
+- 💬 Real-time chat with WebSockets
+- 🔐 JWT Authentication (FastAPI & Next.js)
+- 📦 Message storage in Supabase
+- 🌐 Modern and responsive UI with Tailwind
